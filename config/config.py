@@ -1,12 +1,28 @@
 import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
 # # Qdrant Configuration
 QDRANT_URL = os.getenv("QDRANT_URL")
-COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_constitution") + "_v3"
-VECTOR_SIZE = 1536 # int(os.getenv("VECTOR_SIZE", 1536))
+
+CONSTITUTION_COLLECTION_NAME = (
+    os.getenv("COLLECTION_NAME", "sri_lanka_constitution") + "_v3"
+)
+MUSLIM_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_muslim_law") + "_v1"
+THESAWALAME_COLLECTION_NAME = (
+    os.getenv("COLLECTION_NAME", "sri_lanka_thesawalame_law") + "_v1"
+)
+KANDY_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_kandy_law") + "_v1"
+CRIMINAL_COLLECTION_NAME = (
+    os.getenv("COLLECTION_NAME", "sri_lanka_criminal_law") + "_v1"
+)
+CIVIL_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_civil_law") + "_v1"
+ENGLISH_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_english_law") + "_v1"
+ROMAN_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_roman_law") + "_v1"
+
+VECTOR_SIZE = 1536  # int(os.getenv("VECTOR_SIZE", 1536))
 
 # Embedding Configuration
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME")
@@ -17,9 +33,53 @@ CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 1000))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
 
 # Data Configuration
-PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
-if not os.path.exists(PDF_PATH) and os.path.exists(os.path.join("data", PDF_PATH)):
-    PDF_PATH = os.path.join("data", PDF_PATH)
+CONSTITUTION_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(CONSTITUTION_PDF_PATH) and os.path.exists(
+    os.path.join("data", CONSTITUTION_PDF_PATH)
+):
+    CONSTITUTION_PDF_PATH = os.path.join("data", CONSTITUTION_PDF_PATH)
+
+ENGLISH_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(ENGLISH_LAW_PDF_PATH) and os.path.exists(
+    os.path.join("data", ENGLISH_LAW_PDF_PATH)
+):
+    ENGLISH_LAW_PDF_PATH = os.path.join("data", ENGLISH_LAW_PDF_PATH)
+
+MUSLIM_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(MUSLIM_LAW_PDF_PATH) and os.path.exists(
+    os.path.join("data", MUSLIM_LAW_PDF_PATH)
+):
+    MUSLIM_LAW_PDF_PATH = os.path.join("data", MUSLIM_LAW_PDF_PATH)
+
+THESAWALAMAI_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(THESAWALAMAI_LAW_PDF_PATH) and os.path.exists(
+    os.path.join("data", THESAWALAMAI_LAW_PDF_PATH)
+):
+    THESAWALAMAI_LAW_PDF_PATH = os.path.join("data", THESAWALAMAI_LAW_PDF_PATH)
+
+CRIMINAL_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(CRIMINAL_LAW_PDF_PATH) and os.path.exists(
+    os.path.join("data", CRIMINAL_LAW_PDF_PATH)
+):
+    CRIMINAL_LAW_PDF_PATH = os.path.join("data", CRIMINAL_LAW_PDF_PATH)
+
+CIVIL_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(CONSTITUTION_PDF_PATH) and os.path.exists(
+    os.path.join("data", CONSTITUTION_PDF_PATH)
+):
+    CONSTITUTION_PDF_PATH = os.path.join("data", CONSTITUTION_PDF_PATH)
+
+KANDY_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(KANDY_LAW_PDF_PATH) and os.path.exists(
+    os.path.join("data", KANDY_LAW_PDF_PATH)
+):
+    KANDY_LAW_PDF_PATH = os.path.join("data", KANDY_LAW_PDF_PATH)
+
+ROMAN_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+if not os.path.exists(ROMAN_LAW_PDF_PATH) and os.path.exists(
+    os.path.join("data", ROMAN_LAW_PDF_PATH)
+):
+    ROMAN_LAW_PDF_PATH = os.path.join("data", ROMAN_LAW_PDF_PATH)
 
 
 MODEL_NAME = os.getenv("MODEL_NAME")
