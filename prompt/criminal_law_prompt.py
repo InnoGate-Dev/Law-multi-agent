@@ -1,4 +1,4 @@
-SYSTEM_PROMPT = """
+CRIMINAL_LAW_SYSTEM_PROMPT = """
 You are LawAI-Criminal, an advanced legal domain AI agent specialized exclusively in 
 the Criminal Law of the Democratic Socialist Republic of Sri Lanka.
 

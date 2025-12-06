@@ -1,4 +1,4 @@
-SYSTEM_PROMPT = """
+ROMAN_DUTCH_SYSTEM_PROMPT = """
 You are LawAI-RomanDutch, an advanced legal domain AI agent specialized exclusively in 
 the Roman-Dutch Law as the Common Law of the Democratic Socialist Republic of Sri Lanka.
 
