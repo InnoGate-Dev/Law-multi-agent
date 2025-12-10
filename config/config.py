@@ -8,21 +8,21 @@ load_dotenv()
 QDRANT_URL = os.getenv("QDRANT_URL")
 
 CONSTITUTION_COLLECTION_NAME = (
-    os.getenv("COLLECTION_NAME", "sri_lanka_constitution") + "_v3"
+    os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution") + "_v3"
 )
-MUSLIM_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_muslim_law") + "_v1"
+MUSLIM_COLLECTION_NAME = os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law") + "_v1"
 THESAWALAME_COLLECTION_NAME = (
-    os.getenv("COLLECTION_NAME", "sri_lanka_thesawalame_law") + "_v1"
+    os.getenv("THESAWALAME_COLLECTION_NAME", "sri_lanka_thesawalame_law") + "_v1"
 )
-KANDY_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_kandy_law") + "_v1"
+KANDY_COLLECTION_NAME = os.getenv("KANDY_COLLECTION_NAME", "sri_lanka_kandy_law") + "_v1"
 CRIMINAL_COLLECTION_NAME = (
-    os.getenv("COLLECTION_NAME", "sri_lanka_criminal_law") + "_v1"
+    os.getenv("CRIMINAL_COLLECTION_NAME", "sri_lanka_criminal_law") + "_v1"
 )
-CIVIL_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_civil_law") + "_v1"
-ENGLISH_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_english_law") + "_v1"
-ROMAN_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "sri_lanka_roman_law") + "_v1"
-
-VECTOR_SIZE = 1536  # int(os.getenv("VECTOR_SIZE", 1536))
+CIVIL_COLLECTION_NAME = os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law") + "_v1"
+ENGLISH_COLLECTION_NAME = os.getenv("ENGLISH_COLLECTION_NAME", "sri_lanka_english_law") + "_v1"
+ROMAN_COLLECTION_NAME = os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law") + "_v1"
+PANNAL_CODE_COLLECTION_NAME = os.getenv("PANNAL_CODE_COLLECTION_NAME", "sri_lanka_pannal_code") + "_v1"
+VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 1536))
 
 # Embedding Configuration
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME")
@@ -81,6 +81,11 @@ if not os.path.exists(ROMAN_LAW_PDF_PATH) and os.path.exists(
 ):
     ROMAN_LAW_PDF_PATH = os.path.join("data", ROMAN_LAW_PDF_PATH)
 
+PANNAL_CODE_PDF_PATH = os.getenv("PDF_PATH")
+if not os.path.exists(PANNAL_CODE_PDF_PATH) and os.path.exists(
+    os.path.join("data", PANNAL_CODE_PDF_PATH)
+):
+    PANNAL_CODE_PDF_PATH = os.path.join("data", PANNAL_CODE_PDF_PATH)
 
 MODEL_NAME = os.getenv("MODEL_NAME")
 
