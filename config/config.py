@@ -1,6 +1,9 @@
 import os
 
 from dotenv import load_dotenv
+from vectoring import VectorStore
+
+vector_store = VectorStore()
 
 load_dotenv()
 

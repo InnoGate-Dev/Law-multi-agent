@@ -10,20 +10,21 @@ from qdrant_client.models import PointStruct, VectorParams, Distance
 from config import config
 
 class VectorStore:
-    def __init__(self):
+    def __init__(self, collection_name: Optional[str] = None):
         self.client = QdrantClient(config.QDRANT_URL)
-        self.embedding_model =OpenAIEmbeddings(model="text-embedding-3-small",api_key=config.OPEN_AI_API_KEY) #SentenceTransformer(config.EMBEDDING_MODEL_NAME, device=config.DEVICE)
+        self.embedding_model = OpenAIEmbeddings(model="text-embedding-3-small", api_key=config.OPEN_AI_API_KEY)
+        self.collection_name = collection_name
         self._ensure_collection_exists()
 
     def _ensure_collection_exists(self):
-        if not self.client.collection_exists(config.COLLECTION_NAME):
+        if not self.client.collection_exists(self.collection_name):
             self.client.create_collection(
-                collection_name=config.COLLECTION_NAME,
+                collection_name=self.collection_name,
                 vectors_config=VectorParams(size=config.VECTOR_SIZE, distance=Distance.COSINE),
             )
-            print(f"Collection '{config.COLLECTION_NAME}' created.")
+            print(f"Collection '{self.collection_name}' created.")
         else:
-            print(f"Collection '{config.COLLECTION_NAME}' already exists.")
+            print(f"Collection '{self.collection_name}' already exists.")
 
     def load_documents(self, file_path: str) -> List[Document]:
         loader = PyPDFLoader(file_path, mode="single")
@@ -40,7 +41,7 @@ class VectorStore:
         print(f"Split into {len(texts)} chunks")
         return texts
 
-    def index_documents(self, texts: List[Document]):
+    def index_documents(self, texts: List[Document],collection_name: str):
         if not texts:
             print("No texts to index.")
             return
@@ -54,7 +55,7 @@ class VectorStore:
 
         print("Upserting points to Qdrant...")
         self.client.upsert(
-            collection_name=config.COLLECTION_NAME,
+            collection_name=collection_name,
             points=[
                 PointStruct(
                     id=doc_id,
@@ -71,7 +72,7 @@ class VectorStore:
         print(f"Query vector length: {len(query_vector)}")
 
         search_result = self.client.query_points(
-            collection_name=config.COLLECTION_NAME,
+            collection_name=self.collection_name,
             query=query_vector,
             with_payload=True,
             limit=limit,
