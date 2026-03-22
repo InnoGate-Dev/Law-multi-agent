@@ -3,17 +3,18 @@ import uuid
 
 from config import config
 from agent.agent import supervisor_agent
-from config import vector_store
+from vectoring import VectorStore
 
 
 def Documnet_vectoring(pdf_path: str, collection_name: str):
     print(f"Processing document: {pdf_path}")
+    vector_store = VectorStore(collection_name=collection_name)
     documents = vector_store.load_documents(pdf_path)
     
     chunks = vector_store.split_documents(documents)
     
     print("Indexing documents...")
-    vector_store.index_documents(chunks,collection_name)
+    vector_store.index_documents(chunks, collection_name)
 
 
     
@@ -23,19 +24,20 @@ def main():
     print("Initializing LawAI...")
 
     document_data = [
-        {config.CONSTITUTION_PDF_PATH, config.CONSTITUTION_COLLECTION_NAME},
-        {config.ENGLISH_LAW_PDF_PATH, config.ENGLISH_COLLECTION_NAME},
-        {config.MUSLIM_LAW_PDF_PATH, config.MUSLIM_COLLECTION_NAME},
-        {config.THESAWALAMAI_LAW_PDF_PATH, config.THESAWALAME_COLLECTION_NAME},
-        {config.CIVIL_LAW_PDF_PATH, config.CIVIL_COLLECTION_NAME},
-        {config.KANDY_LAW_PDF_PATH, config.KANDY_COLLECTION_NAME},
-        {config.ROMAN_LAW_PDF_PATH, config.ROMAN_COLLECTION_NAME},
-        {config.PANNAL_CODE_PDF_PATH, config.PANNAL_CODE_COLLECTION_NAME},
-        {config.CRIMINAL_LAW_PDF_PATH, config.CRIMINAL_COLLECTION_NAME},
-        ]
+        (config.CONSTITUTION_PDF_PATH, config.CONSTITUTION_COLLECTION_NAME),
+        (config.ENGLISH_LAW_PDF_PATH, config.ENGLISH_COLLECTION_NAME),
+        (config.MUSLIM_LAW_PDF_PATH, config.MUSLIM_COLLECTION_NAME),
+        (config.THESAWALAMAI_LAW_PDF_PATH, config.THESAWALAME_COLLECTION_NAME),
+        (config.CIVIL_LAW_PDF_PATH, config.CIVIL_COLLECTION_NAME),
+        (config.KANDY_LAW_PDF_PATH, config.KANDY_COLLECTION_NAME),
+        (config.ROMAN_LAW_PDF_PATH, config.ROMAN_COLLECTION_NAME),
+        (config.PANNAL_CODE_PDF_PATH, config.PANNAL_CODE_COLLECTION_NAME),
+        (config.CRIMINAL_LAW_PDF_PATH, config.CRIMINAL_COLLECTION_NAME),
+    ]
     
-    
-    multiprocessing.Process(target= Documnet_vectoring,args=(path for path in document_data)).start()
+    # Process documents in background (optional - can be commented out for testing)
+    # for pdf_path, collection_name in document_data:
+    #     multiprocessing.Process(target=Documnet_vectoring, args=(pdf_path, collection_name)).start()
     
     thread_id = uuid.uuid4()
     thread_config = {"configurable": {"thread_id": thread_id}}

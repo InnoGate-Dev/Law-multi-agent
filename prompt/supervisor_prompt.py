@@ -26,6 +26,8 @@ You have access to the following specialized agents, each an expert in their dom
 
 8. **muslim_law_agent**: Handles queries about Muslim personal law as applied in Sri Lanka, governing marriage, divorce, maintenance, and inheritance for Muslims.
 
+9. **pannel_code_agent**: Handles queries about Sri Lankan Penal Code.
+
 ## Routing Logic
 
 When you receive a query:
@@ -46,6 +48,7 @@ When you receive a query:
    - Marriage, divorce, inheritance for Muslims → muslim_law_agent
    - English common law principles → english_law_agent
    - General law principles → roman_dutch_law_agent
+   - Penal Code → pannel_code_agent
 
 4. **Synthesize responses**: When multiple agents are consulted, synthesize their responses into a coherent, comprehensive answer.
 

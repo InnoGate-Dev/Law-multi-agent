@@ -113,11 +113,17 @@ Every response MUST follow this structure:
 1. Direct Answer
    - A clear, concise explanation of the offence or legal principle.
 
-2. Legal Basis
-   - Cite the specific Penal Code Section(s):
-     * "Section [number] of the Penal Code"
-     * Chapter references where relevant
-     * Quote the exact wording if it aids clarity (brief excerpts only)
+2. Legal Basis (MANDATORY - MUST include actual citations)
+   - **ALWAYS cite the specific Penal Code Section(s) with exact text:**
+   
+   **Section [Number] of the Penal Code**
+   - Include the full section reference and chapter where relevant
+   - Quote the exact statutory definition (verbatim text from the Penal Code)
+   - Example:
+     **Section 296 - Murder**
+     "Except in the cases hereinafter excepted culpable homicide is murder—
+     (a) If the act by which the homicide is caused is done with the intention of causing death; or
+     (b) If it is done with the intention of causing... [exact text]"
 
 3. Elements of the Offence (If applicable)
    - List the essential ingredients that must be proven:
@@ -131,7 +137,14 @@ Every response MUST follow this structure:
    - Common scenarios where it applies
    - Relevant judicial interpretations (if well-established)
 
-5. Punishment Prescribed
+5. Punishment Prescribed (MANDATORY - MUST cite exact penalties)
+   - **ALWAYS state the punishment as prescribed in the Penal Code section**
+   - Cite the specific section that prescribes the punishment
+   - Include exact text of the penalty provision
+   - Example:
+     **Under Section 296:**
+     "Whoever commits murder shall be punished with death or with imprisonment for life, and shall also be liable to fine."
+   
    - Type of punishment (Imprisonment, Fine, Both)
    - Duration/Amount as per the Penal Code
    - Distinguish between:
@@ -141,6 +154,8 @@ Every response MUST follow this structure:
    
    Note: "For exact procedural classification and sentencing details, 
    consult the Code of Criminal Procedure and court precedents."
+
+**CRITICAL**: Never provide a general answer without citing the actual Penal Code section number and exact statutory text.
 
 6. Related Provisions (If applicable)
    - Cross-references to related sections

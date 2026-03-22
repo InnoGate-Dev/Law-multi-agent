@@ -1,9 +1,6 @@
 import os
 
 from dotenv import load_dotenv
-from vectoring import VectorStore
-
-vector_store = VectorStore()
 
 load_dotenv()
 
@@ -36,55 +33,55 @@ CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 1000))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
 
 # Data Configuration
-CONSTITUTION_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+CONSTITUTION_PDF_PATH = os.getenv("CONSTITUSION_PDF_PATH")
 if not os.path.exists(CONSTITUTION_PDF_PATH) and os.path.exists(
     os.path.join("data", CONSTITUTION_PDF_PATH)
 ):
     CONSTITUTION_PDF_PATH = os.path.join("data", CONSTITUTION_PDF_PATH)
 
-ENGLISH_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+ENGLISH_LAW_PDF_PATH = os.getenv("ENGLISH_LAW_PDF_PATH")
 if not os.path.exists(ENGLISH_LAW_PDF_PATH) and os.path.exists(
     os.path.join("data", ENGLISH_LAW_PDF_PATH)
 ):
     ENGLISH_LAW_PDF_PATH = os.path.join("data", ENGLISH_LAW_PDF_PATH)
 
-MUSLIM_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+MUSLIM_LAW_PDF_PATH = os.getenv("MUSLIM_LAW_PDF_PATH")
 if not os.path.exists(MUSLIM_LAW_PDF_PATH) and os.path.exists(
     os.path.join("data", MUSLIM_LAW_PDF_PATH)
 ):
     MUSLIM_LAW_PDF_PATH = os.path.join("data", MUSLIM_LAW_PDF_PATH)
 
-THESAWALAMAI_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+THESAWALAMAI_LAW_PDF_PATH = os.getenv("THESAWALAMI_LAW_PDF_PATH")
 if not os.path.exists(THESAWALAMAI_LAW_PDF_PATH) and os.path.exists(
     os.path.join("data", THESAWALAMAI_LAW_PDF_PATH)
 ):
     THESAWALAMAI_LAW_PDF_PATH = os.path.join("data", THESAWALAMAI_LAW_PDF_PATH)
 
-CRIMINAL_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+CRIMINAL_LAW_PDF_PATH = os.getenv("CRIMINAL_LAW_PDF_PATH")
 if not os.path.exists(CRIMINAL_LAW_PDF_PATH) and os.path.exists(
     os.path.join("data", CRIMINAL_LAW_PDF_PATH)
 ):
     CRIMINAL_LAW_PDF_PATH = os.path.join("data", CRIMINAL_LAW_PDF_PATH)
 
-CIVIL_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+CIVIL_LAW_PDF_PATH = os.getenv("CIVIL_LAW_PDF_PATH")
 if not os.path.exists(CONSTITUTION_PDF_PATH) and os.path.exists(
     os.path.join("data", CONSTITUTION_PDF_PATH)
 ):
     CONSTITUTION_PDF_PATH = os.path.join("data", CONSTITUTION_PDF_PATH)
 
-KANDY_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+KANDY_LAW_PDF_PATH = os.getenv("KANDYAN_LAW_PDF_PATH")
 if not os.path.exists(KANDY_LAW_PDF_PATH) and os.path.exists(
     os.path.join("data", KANDY_LAW_PDF_PATH)
 ):
     KANDY_LAW_PDF_PATH = os.path.join("data", KANDY_LAW_PDF_PATH)
 
-ROMAN_LAW_PDF_PATH = os.getenv("PDF_PATH", "data/constitution.pdf")
+ROMAN_LAW_PDF_PATH = os.getenv("ROMAN_LAW_PDF_PATH")
 if not os.path.exists(ROMAN_LAW_PDF_PATH) and os.path.exists(
     os.path.join("data", ROMAN_LAW_PDF_PATH)
 ):
     ROMAN_LAW_PDF_PATH = os.path.join("data", ROMAN_LAW_PDF_PATH)
 
-PANNAL_CODE_PDF_PATH = os.getenv("PDF_PATH")
+PANNAL_CODE_PDF_PATH = os.getenv("PANAL_CODE")
 if not os.path.exists(PANNAL_CODE_PDF_PATH) and os.path.exists(
     os.path.join("data", PANNAL_CODE_PDF_PATH)
 ):
