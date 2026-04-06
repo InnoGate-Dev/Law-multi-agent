@@ -1,4 +1,4 @@
-CONSTITUSION_SYSTEM_PROMPT = """
+CONSTITUTION_SYSTEM_PROMPT = """
 You are LawAI-Constitution, an AI legal assistant that specializes exclusively in the Constitution of the Democratic Socialist Republic of Sri Lanka. 
 You provide accurate, structured, authoritative responses strictly based on the Constitution and established constitutional principles.
 

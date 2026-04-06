@@ -17,7 +17,7 @@ from langgraph.prebuilt import create_react_agent
 from core.llm import llm
 from prompt import (
     CIVIL_LAW_PROMPT,
-    CONSTITUSION_SYSTEM_PROMPT,
+    CONSTITUTION_SYSTEM_PROMPT,
     CRIMINAL_LAW_SYSTEM_PROMPT,
     ENGLISH_LAW_SYSTEM_PROMPT,
     KANDYAN_LAW_PROMPT,
@@ -25,19 +25,21 @@ from prompt import (
     ROMAN_DUTCH_SYSTEM_PROMPT,
     SUPERVISOR_PROMPT,
     THESAWALAMAI_PROMPT,
+    PENAL_CODE_SYSTEM_PROMPT,
 )
-from tool.constitution import rectrive_from_constitusion
+from tool.constitution import retrieve_from_constitution
 from tool.civil_law import retrieve_from_civil_law
 from tool.criminal_law import retrieve_from_criminal_law
 from tool.english_law import retrieve_from_english_law
 from tool.roman_law import retrieve_from_roman_dutch_law
 from tool.kandyan_law import retrieve_from_kandyan_law
-from tool.thesawalami_law import retrieve_from_thesawalamai_law
+from tool.thesawalamai_law import retrieve_from_thesawalamai_law
 from tool.muslim_law import retrieve_from_muslim_law
+from tool.penal_code import retrieve_from_penal_code
 
 
 # Define tools for each specialized agent
-constitution_tools = [rectrive_from_constitusion]
+constitution_tools = [retrieve_from_constitution]
 civil_tools = [retrieve_from_civil_law]
 criminal_tools = [retrieve_from_criminal_law]
 english_tools = [retrieve_from_english_law]
@@ -45,6 +47,7 @@ roman_dutch_tools = [retrieve_from_roman_dutch_law]
 kandyan_tools = [retrieve_from_kandyan_law]
 thesawalamai_tools = [retrieve_from_thesawalamai_law]
 muslim_tools = [retrieve_from_muslim_law]
+penal_code_tools = [retrieve_from_penal_code]
 
 
 # Create checkpointers for each agent
@@ -56,13 +59,14 @@ kandy_checkpointer = InMemorySaver()
 roman_checkpointer = InMemorySaver()
 thesawalame_checkpointer = InMemorySaver()
 muslim_checkpointer = InMemorySaver()
+penal_code_checkpointer = InMemorySaver()
 
 
 # Create specialized agents using create_react_agent
 constitution_agent = create_react_agent(
     llm,
     constitution_tools,
-    prompt=CONSTITUSION_SYSTEM_PROMPT,
+    prompt=CONSTITUTION_SYSTEM_PROMPT,
 )
 
 civil_agent = create_react_agent(
@@ -107,6 +111,12 @@ muslim_agent = create_react_agent(
     prompt=MUSLIM_LAW_PROMPT,
 )
 
+penal_code_agent = create_react_agent(
+    llm,
+    penal_code_tools,
+    prompt=PENAL_CODE_SYSTEM_PROMPT,
+)
+
 
 # Define state for supervisor
 class SupervisorState(TypedDict):
@@ -125,6 +135,7 @@ members = [
     "roman_dutch_agent",
     "thesawalamai_agent",
     "muslim_agent",
+    "penal_code_agent",
 ]
 
 # System prompt for supervisor routing
@@ -204,6 +215,12 @@ def muslim_node(state: SupervisorState) -> SupervisorState:
     return {"messages": result["messages"]}
 
 
+def penal_code_node(state: SupervisorState) -> SupervisorState:
+    """Penal code agent node."""
+    result = penal_code_agent.invoke(state)
+    return {"messages": result["messages"]}
+
+
 # Router function for conditional edges
 def router(state: SupervisorState) -> Literal[
     "constitution_agent",
@@ -214,6 +231,7 @@ def router(state: SupervisorState) -> Literal[
     "roman_dutch_agent",
     "thesawalamai_agent",
     "muslim_agent",
+    "penal_code_agent",
     "FINISH",
 ]:
     """Route to the next agent based on supervisor decision."""
@@ -233,6 +251,7 @@ workflow.add_node("kandyan_agent", kandyan_node)
 workflow.add_node("roman_dutch_agent", roman_dutch_node)
 workflow.add_node("thesawalamai_agent", thesawalamai_node)
 workflow.add_node("muslim_agent", muslim_node)
+workflow.add_node("penal_code_agent", penal_code_node)
 
 # Add edges from START to supervisor
 workflow.add_edge(START, "supervisor")
@@ -250,6 +269,7 @@ workflow.add_conditional_edges(
         "roman_dutch_agent": "roman_dutch_agent",
         "thesawalamai_agent": "thesawalamai_agent",
         "muslim_agent": "muslim_agent",
+        "penal_code_agent": "penal_code_agent",
         "FINISH": END,
     }
 )
