@@ -38,18 +38,6 @@ from tool.muslim_law import retrieve_from_muslim_law
 from tool.penal_code import retrieve_from_penal_code
 
 
-# Define tools for each specialized agent
-constitution_tools = [retrieve_from_constitution]
-civil_tools = [retrieve_from_civil_law]
-criminal_tools = [retrieve_from_criminal_law]
-english_tools = [retrieve_from_english_law]
-roman_dutch_tools = [retrieve_from_roman_dutch_law]
-kandyan_tools = [retrieve_from_kandyan_law]
-thesawalamai_tools = [retrieve_from_thesawalamai_law]
-muslim_tools = [retrieve_from_muslim_law]
-penal_code_tools = [retrieve_from_penal_code]
-
-
 # Create checkpointers for each agent
 constitution_checkpointer = InMemorySaver()
 civil_checkpointer = InMemorySaver()
@@ -65,55 +53,55 @@ penal_code_checkpointer = InMemorySaver()
 # Create specialized agents using create_react_agent
 constitution_agent = create_react_agent(
     llm,
-    constitution_tools,
+    [retrieve_from_constitution],
     prompt=CONSTITUTION_SYSTEM_PROMPT,
 )
 
 civil_agent = create_react_agent(
     llm,
-    civil_tools,
+    [retrieve_from_civil_law],
     prompt=CIVIL_LAW_PROMPT,
 )
 
 criminal_agent = create_react_agent(
     llm,
-    criminal_tools,
+    [retrieve_from_criminal_law],
     prompt=CRIMINAL_LAW_SYSTEM_PROMPT,
 )
 
 english_agent = create_react_agent(
     llm,
-    english_tools,
+    [retrieve_from_english_law],
     prompt=ENGLISH_LAW_SYSTEM_PROMPT,
 )
 
 kandyan_agent = create_react_agent(
     llm,
-    kandyan_tools,
+    [retrieve_from_thesawalamai_law],
     prompt=KANDYAN_LAW_PROMPT,
 )
 
 roman_dutch_agent = create_react_agent(
     llm,
-    roman_dutch_tools,
+    [retrieve_from_roman_dutch_law],
     prompt=ROMAN_DUTCH_SYSTEM_PROMPT,
 )
 
 thesawalamai_agent = create_react_agent(
     llm,
-    thesawalamai_tools,
+    [retrieve_from_thesawalamai_law],
     prompt=THESAWALAMAI_PROMPT,
 )
 
 muslim_agent = create_react_agent(
     llm,
-    muslim_tools,
+    [retrieve_from_muslim_law],
     prompt=MUSLIM_LAW_PROMPT,
 )
 
 penal_code_agent = create_react_agent(
     llm,
-    penal_code_tools,
+    [retrieve_from_penal_code],
     prompt=PENAL_CODE_SYSTEM_PROMPT,
 )
 
@@ -163,7 +151,7 @@ def supervisor_node(state: SupervisorState) -> SupervisorState:
             next_agent = member
             break
     
-    return {"next": next_agent}
+    return {"next": next_agent, "messages": [response]}
 
 
 # Agent node wrapper functions

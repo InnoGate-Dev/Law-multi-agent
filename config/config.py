@@ -8,24 +8,36 @@ load_dotenv()
 QDRANT_URL = os.getenv("QDRANT_URL")
 
 CONSTITUTION_COLLECTION_NAME = (
-    os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution") + "_v3"
+    os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution") + "_v4"
 )
-MUSLIM_COLLECTION_NAME = os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law") + "_v1"
+MUSLIM_COLLECTION_NAME = (
+    os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law") + "_v2"
+)
 THESAWALAME_COLLECTION_NAME = (
-    os.getenv("THESAWALAME_COLLECTION_NAME", "sri_lanka_thesawalame_law") + "_v1"
+    os.getenv("THESAWALAME_COLLECTION_NAME", "sri_lanka_thesawalame_law") + "_v2"
 )
-KANDY_COLLECTION_NAME = os.getenv("KANDY_COLLECTION_NAME", "sri_lanka_kandy_law") + "_v1"
+KANDY_COLLECTION_NAME = (
+    os.getenv("KANDY_COLLECTION_NAME", "sri_lanka_kandy_law") + "_v2"
+)
 CRIMINAL_COLLECTION_NAME = (
-    os.getenv("CRIMINAL_COLLECTION_NAME", "sri_lanka_criminal_law") + "_v1"
+    os.getenv("CRIMINAL_COLLECTION_NAME", "sri_lanka_criminal_law") + "_v2"
 )
-CIVIL_COLLECTION_NAME = os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law") + "_v1"
-ENGLISH_COLLECTION_NAME = os.getenv("ENGLISH_COLLECTION_NAME", "sri_lanka_english_law") + "_v1"
-ROMAN_COLLECTION_NAME = os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law") + "_v1"
-PENAL_CODE_COLLECTION_NAME = os.getenv("PENAL_CODE_COLLECTION_NAME", "sri_lanka_penal_code") + "_v1"
-VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 1536))
+CIVIL_COLLECTION_NAME = (
+    os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law") + "_v2"
+)
+ENGLISH_COLLECTION_NAME = (
+    os.getenv("ENGLISH_COLLECTION_NAME", "sri_lanka_english_law") + "_v2"
+)
+ROMAN_COLLECTION_NAME = (
+    os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law") + "_v2"
+)
+PENAL_CODE_COLLECTION_NAME = (
+    os.getenv("PENAL_CODE_COLLECTION_NAME", "sri_lanka_penal_code") + "_v2"
+)
+VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 3072))
 
 # Embedding Configuration
-EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME")
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "models/gemini-embedding-001")
 DEVICE = os.getenv("DEVICE")
 
 # Text Splitting Configuration
@@ -34,59 +46,77 @@ CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
 
 # Data Configuration
 CONSTITUTION_PDF_PATH = os.getenv("CONSTITUTION_PDF_PATH")
-if CONSTITUTION_PDF_PATH and not os.path.exists(CONSTITUTION_PDF_PATH) and os.path.exists(
-    os.path.join("data", CONSTITUTION_PDF_PATH)
+if (
+    CONSTITUTION_PDF_PATH
+    and not os.path.exists(CONSTITUTION_PDF_PATH)
+    and os.path.exists(os.path.join("data", CONSTITUTION_PDF_PATH))
 ):
     CONSTITUTION_PDF_PATH = os.path.join("data", CONSTITUTION_PDF_PATH)
 
 ENGLISH_LAW_PDF_PATH = os.getenv("ENGLISH_LAW_PDF_PATH")
-if ENGLISH_LAW_PDF_PATH and not os.path.exists(ENGLISH_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", ENGLISH_LAW_PDF_PATH)
+if (
+    ENGLISH_LAW_PDF_PATH
+    and not os.path.exists(ENGLISH_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", ENGLISH_LAW_PDF_PATH))
 ):
     ENGLISH_LAW_PDF_PATH = os.path.join("data", ENGLISH_LAW_PDF_PATH)
 
 MUSLIM_LAW_PDF_PATH = os.getenv("MUSLIM_LAW_PDF_PATH")
-if MUSLIM_LAW_PDF_PATH and not os.path.exists(MUSLIM_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", MUSLIM_LAW_PDF_PATH)
+if (
+    MUSLIM_LAW_PDF_PATH
+    and not os.path.exists(MUSLIM_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", MUSLIM_LAW_PDF_PATH))
 ):
     MUSLIM_LAW_PDF_PATH = os.path.join("data", MUSLIM_LAW_PDF_PATH)
 
 THESAWALAMAI_LAW_PDF_PATH = os.getenv("THESAWALAMAI_LAW_PDF_PATH")
-if THESAWALAMAI_LAW_PDF_PATH and not os.path.exists(THESAWALAMAI_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", THESAWALAMAI_LAW_PDF_PATH)
+if (
+    THESAWALAMAI_LAW_PDF_PATH
+    and not os.path.exists(THESAWALAMAI_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", THESAWALAMAI_LAW_PDF_PATH))
 ):
     THESAWALAMAI_LAW_PDF_PATH = os.path.join("data", THESAWALAMAI_LAW_PDF_PATH)
 
 CRIMINAL_LAW_PDF_PATH = os.getenv("CRIMINAL_LAW_PDF_PATH")
-if CRIMINAL_LAW_PDF_PATH and not os.path.exists(CRIMINAL_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", CRIMINAL_LAW_PDF_PATH)
+if (
+    CRIMINAL_LAW_PDF_PATH
+    and not os.path.exists(CRIMINAL_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", CRIMINAL_LAW_PDF_PATH))
 ):
     CRIMINAL_LAW_PDF_PATH = os.path.join("data", CRIMINAL_LAW_PDF_PATH)
 
 CIVIL_LAW_PDF_PATH = os.getenv("CIVIL_LAW_PDF_PATH")
-if CIVIL_LAW_PDF_PATH and not os.path.exists(CIVIL_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", CIVIL_LAW_PDF_PATH)
+if (
+    CIVIL_LAW_PDF_PATH
+    and not os.path.exists(CIVIL_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", CIVIL_LAW_PDF_PATH))
 ):
     CIVIL_LAW_PDF_PATH = os.path.join("data", CIVIL_LAW_PDF_PATH)
 
 KANDY_LAW_PDF_PATH = os.getenv("KANDYAN_LAW_PDF_PATH")
-if KANDY_LAW_PDF_PATH and not os.path.exists(KANDY_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", KANDY_LAW_PDF_PATH)
+if (
+    KANDY_LAW_PDF_PATH
+    and not os.path.exists(KANDY_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", KANDY_LAW_PDF_PATH))
 ):
     KANDY_LAW_PDF_PATH = os.path.join("data", KANDY_LAW_PDF_PATH)
 
 ROMAN_LAW_PDF_PATH = os.getenv("ROMAN_LAW_PDF_PATH")
-if ROMAN_LAW_PDF_PATH and not os.path.exists(ROMAN_LAW_PDF_PATH) and os.path.exists(
-    os.path.join("data", ROMAN_LAW_PDF_PATH)
+if (
+    ROMAN_LAW_PDF_PATH
+    and not os.path.exists(ROMAN_LAW_PDF_PATH)
+    and os.path.exists(os.path.join("data", ROMAN_LAW_PDF_PATH))
 ):
     ROMAN_LAW_PDF_PATH = os.path.join("data", ROMAN_LAW_PDF_PATH)
 
 PENAL_CODE_PDF_PATH = os.getenv("PENAL_CODE_PDF_PATH")
-if PENAL_CODE_PDF_PATH and not os.path.exists(PENAL_CODE_PDF_PATH) and os.path.exists(
-    os.path.join("data", PENAL_CODE_PDF_PATH)
+if (
+    PENAL_CODE_PDF_PATH
+    and not os.path.exists(PENAL_CODE_PDF_PATH)
+    and os.path.exists(os.path.join("data", PENAL_CODE_PDF_PATH))
 ):
     PENAL_CODE_PDF_PATH = os.path.join("data", PENAL_CODE_PDF_PATH)
 
 MODEL_NAME = os.getenv("MODEL_NAME")
 
-OPEN_AI_API_KEY = os.getenv("OPEN_AI_API_KEY")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")

@@ -2,17 +2,21 @@ from typing import List, Dict, Any, Optional
 from uuid import uuid4
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_core.documents import Document
 from qdrant_client import QdrantClient
 from qdrant_client.models import PointStruct, VectorParams, Distance
 # from sentence_transformers import SentenceTransformer
 from config import config
 
+# embeddingClient = genai.client()
+
 class VectorStore:
     def __init__(self, collection_name: Optional[str] = None):
         self.client = QdrantClient(config.QDRANT_URL)
-        self.embedding_model = OpenAIEmbeddings(model="text-embedding-3-small", api_key=config.OPEN_AI_API_KEY)
+        self.embedding_model = GoogleGenerativeAIEmbeddings(
+            model=config.EMBEDDING_MODEL_NAME, google_api_key=config.GOOGLE_API_KEY
+        )
         self.collection_name = collection_name
         self._ensure_collection_exists()
 
