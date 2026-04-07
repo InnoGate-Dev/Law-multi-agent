@@ -4,6 +4,9 @@ import os
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from config import GOOGLE_API_KEY, MODEL_NAME
+from core.logger import get_logger
+
+logger = get_logger(__name__)
 
 if "GOOGLE_API_KEY" not in os.environ:
     os.environ["GOOGLE_API_KEY"] = getpass.getpass("Enter your Google AI API key: ")
@@ -18,3 +21,5 @@ llm = ChatGoogleGenerativeAI(
     api_key=GOOGLE_API_KEY,
     # other params...
 )
+
+logger.info("ChatGoogleGenerativeAI initialised (model=%s)", MODEL_NAME)
