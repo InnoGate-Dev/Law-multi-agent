@@ -1,0 +1,489 @@
+2026-04-07 13:49:57 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | vectoring.py module loaded
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Using QDRANT_URL: http://localhost:6333
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Using EMBEDDING_MODEL_NAME: models/gemini-embedding-001
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VECTOR_SIZE: 3072
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | CHUNK_SIZE: 1000 | CHUNK_OVERLAP: 100
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_civil_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_civil_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_civil_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_civil_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_roman_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_roman_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_roman_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_roman_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_penal_code_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_penal_code_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_penal_code_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_penal_code_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_thesawalame_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_thesawalame_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_thesawalame_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_muslim_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_muslim_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_muslim_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_kandy_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_kandy_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_kandy_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_english_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_english_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_english_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_criminal_law_v2'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_criminal_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_criminal_law_v2'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v2' already exists — skipping creation.
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_constitution_v4'
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:50:00 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_constitution_v4'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_constitution_v4'
+2026-04-07 13:50:00 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_constitution_v4' already exists — skipping creation.
+2026-04-07 13:50:00 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-07 13:50:00 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-07 13:50:39 | DEBUG    | law_agent.__main__ | User input: provide me short discription about sri lankan criminal law
+2026-04-07 13:50:39 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-07 13:50:42 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (360 chars)
+2026-04-07 13:50:42 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 13:50:43 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 13:50:43 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 13:50:43 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_criminal_law | query='short description about Sri Lankan criminal law'
+2026-04-07 13:50:43 | DEBUG    | law_agent.vectoring | search() — query='short description about Sri Lankan criminal law', limit=3, collection='sri_lanka_criminal_law_v2'
+2026-04-07 13:50:44 | DEBUG    | law_agent.vectoring | Query embedding generated — vector dim=3072
+2026-04-07 13:50:44 | INFO     | law_agent.vectoring | Search returned 0 result(s) for query 'short description about Sri Lankan criminal law'
+2026-04-07 13:50:44 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_criminal_law — 0 result(s) returned
+2026-04-07 13:50:44 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 13:50:46 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 13:50:46 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 13:50:46 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_criminal_law | query='Sri Lankan criminal law'
+2026-04-07 13:50:46 | DEBUG    | law_agent.vectoring | search() — query='Sri Lankan criminal law', limit=3, collection='sri_lanka_criminal_law_v2'
+2026-04-07 13:50:46 | DEBUG    | law_agent.vectoring | Query embedding generated — vector dim=3072
+2026-04-07 13:50:46 | INFO     | law_agent.vectoring | Search returned 0 result(s) for query 'Sri Lankan criminal law'
+2026-04-07 13:50:46 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_criminal_law — 0 result(s) returned
+2026-04-07 13:50:46 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 13:50:55 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-07 13:50:55 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-07 13:50:55 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-07 13:50:57 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-07 13:50:57 | DEBUG    | law_agent.__main__ | AI response (0 chars)
+2026-04-07 13:52:42 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-07 13:53:20 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | vectoring.py module loaded
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | Using QDRANT_URL: http://localhost:6333
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | Using EMBEDDING_MODEL_NAME: models/gemini-embedding-001
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | VECTOR_SIZE: 3072
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | CHUNK_SIZE: 1000 | CHUNK_OVERLAP: 100
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_civil_law_v2'
+2026-04-07 13:53:23 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:23 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_civil_law_v2'
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_civil_law_v2'
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_civil_law_v2' already exists — skipping creation.
+2026-04-07 13:53:23 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_roman_law_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_roman_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_roman_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_roman_law_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_penal_code_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_penal_code_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_penal_code_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_penal_code_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_thesawalame_law_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_thesawalame_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_thesawalame_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_muslim_law_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_muslim_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_muslim_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_kandy_law_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_kandy_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_kandy_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_english_law_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_english_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_english_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_criminal_law_v2'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_criminal_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_criminal_law_v2'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v2' already exists — skipping creation.
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | VectorStore.__init__ called with collection_name='sri_lanka_constitution_v4'
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | QdrantClient initialised at http://localhost:6333
+2026-04-07 13:53:24 | INFO     | law_agent.vectoring | GoogleGenerativeAIEmbeddings initialised (model=models/gemini-embedding-001)
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | collection_name set to 'sri_lanka_constitution_v4'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | _ensure_collection_exists() — checking collection 'sri_lanka_constitution_v4'
+2026-04-07 13:53:24 | DEBUG    | law_agent.vectoring | Collection 'sri_lanka_constitution_v4' already exists — skipping creation.
+2026-04-07 13:53:24 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-07 13:53:24 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-07 13:53:41 | DEBUG    | law_agent.__main__ | User input: provide explonation about sri lankan criminal law
+2026-04-07 13:53:41 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-07 13:53:44 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (330 chars)
+2026-04-07 13:53:44 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 13:53:46 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 13:53:46 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 13:53:46 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_criminal_law | query='explanation of Sri Lankan criminal law'
+2026-04-07 13:53:46 | DEBUG    | law_agent.vectoring | search() — query='explanation of Sri Lankan criminal law', limit=3, collection='sri_lanka_criminal_law_v2'
+2026-04-07 13:53:47 | DEBUG    | law_agent.vectoring | Query embedding generated — vector dim=3072
+2026-04-07 13:53:47 | INFO     | law_agent.vectoring | Search returned 0 result(s) for query 'explanation of Sri Lankan criminal law'
+2026-04-07 13:53:47 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_criminal_law — 0 result(s) returned
+2026-04-07 13:53:47 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 13:53:49 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-07 13:53:49 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-07 13:53:49 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-07 13:53:50 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-07 13:53:50 | DEBUG    | law_agent.__main__ | AI response (0 chars)
+2026-04-07 13:54:25 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-07 13:58:31 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-07 13:58:34 | DEBUG    | law_agent.vectoring | vectoring.py module loaded
+2026-04-07 13:58:34 | DEBUG    | law_agent.vectoring | Using QDRANT_URL: http://localhost:6333
+2026-04-07 13:58:34 | DEBUG    | law_agent.vectoring | Using EMBEDDING_MODEL_NAME: models/gemini-embedding-001
+2026-04-07 13:58:34 | DEBUG    | law_agent.vectoring | VECTOR_SIZE: 3072
+2026-04-07 13:58:34 | DEBUG    | law_agent.vectoring | CHUNK_SIZE: 1000 | CHUNK_OVERLAP: 100
+2026-04-07 13:58:34 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v2'
+2026-04-07 13:58:35 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:35 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v2' already exists.
+2026-04-07 13:58:35 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v2'
+2026-04-07 13:58:36 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:36 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v2' already exists.
+2026-04-07 13:58:36 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_penal_code_v2'
+2026-04-07 13:58:36 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:36 | INFO     | law_agent.vectoring | Collection 'sri_lanka_penal_code_v2' already exists.
+2026-04-07 13:58:36 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v2'
+2026-04-07 13:58:37 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:37 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v2' already exists.
+2026-04-07 13:58:37 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v2'
+2026-04-07 13:58:38 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:38 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v2' already exists.
+2026-04-07 13:58:38 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v2'
+2026-04-07 13:58:38 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:38 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v2' already exists.
+2026-04-07 13:58:38 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-07 13:58:39 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:39 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-07 13:58:39 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v2'
+2026-04-07 13:58:40 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:40 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v2' already exists.
+2026-04-07 13:58:40 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v4'
+2026-04-07 13:58:41 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 13:58:41 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v4' already exists.
+2026-04-07 13:58:41 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-07 13:58:41 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-07 13:58:56 | DEBUG    | law_agent.__main__ | User input: provide me explanation about sri lankan civil law
+2026-04-07 13:58:56 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-07 13:58:59 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (291 chars)
+2026-04-07 13:58:59 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 13:59:01 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 13:59:01 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 13:59:01 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_civil_law | query='explanation about sri lankan civil law'
+2026-04-07 13:59:01 | INFO     | law_agent.vectoring | Searching for: explanation about sri lankan civil law
+2026-04-07 13:59:02 | ERROR    | law_agent.__main__ | An error occurred: 'QdrantClient' object has no attribute 'search'
+Traceback (most recent call last):
+  File "/run/media/umayangaathapaththu/Personal_Project/law-agent/app/ai-agent/main.py", line 79, in main
+    for event in supervisor_agent.stream(
+                 ~~~~~~~~~~~~~~~~~~~~~~~^
+        {"messages": messages},
+        ^^^^^^^^^^^^^^^^^^^^^^^
+        stream_mode="values",
+        ^^^^^^^^^^^^^^^^^^^^^
+        config=thread_config
+        ^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/pregel/main.py", line 2646, in stream
+    for _ in runner.tick(
+             ~~~~~~~~~~~^
+        [t for t in loop.tasks.values() if not t.writes],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        schedule_task=loop.accept_push,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+    ~~~~~~~~~~~~~~^
+        t,
+        ^^
+    ...<10 lines>...
+        },
+        ^^
+    )
+    ^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/prebuilt/tool_node.py", line 813, in _func
+    outputs = list(
+        executor.map(self._run_one, tool_calls, input_types, tool_runtimes)
+    )
+  File "/usr/lib64/python3.13/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib64/python3.13/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib64/python3.13/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib64/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langchain_core/runnables/config.py", line 570, in _wrapped_fn
+    return contexts.pop().run(fn, *args)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/prebuilt/tool_node.py", line 1024, in _run_one
+    return self._execute_tool_sync(tool_request, input_type, config)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/prebuilt/tool_node.py", line 973, in _execute_tool_sync
+    content = _handle_tool_error(e, flag=self._handle_tool_errors)
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/prebuilt/tool_node.py", line 430, in _handle_tool_error
+    content = flag(e)  # type: ignore [assignment, call-arg]
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/prebuilt/tool_node.py", line 387, in _default_handle_tool_errors
+    raise e
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langgraph/prebuilt/tool_node.py", line 930, in _execute_tool_sync
+    response = tool.invoke(call_args, config)
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langchain_core/tools/base.py", line 642, in invoke
+    return self.run(tool_input, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langchain_core/tools/base.py", line 1001, in run
+    raise error_to_raise
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langchain_core/tools/base.py", line 967, in run
+    response = context.run(self._run, *tool_args, **tool_kwargs)
+  File "/home/umayangaathapaththu/.local/lib/python3.13/site-packages/langchain_core/tools/structured.py", line 97, in _run
+    return self.func(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/run/media/umayangaathapaththu/Personal_Project/law-agent/app/ai-agent/tool/rectrive_data.py", line 15, in retrieve_from_civil_law
+    results = civil_law_vector_store.search(query)
+  File "/run/media/umayangaathapaththu/Personal_Project/law-agent/app/ai-agent/vectoring.py", line 236, in search
+    results = self.client.search(
+              ^^^^^^^^^^^^^^^^^^
+AttributeError: 'QdrantClient' object has no attribute 'search'
+During task with name 'tools' and id 'f49ed465-907f-5836-7bf4-a7d8c3211953'
+2026-04-07 14:02:31 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-07 15:09:34 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-07 15:09:37 | DEBUG    | law_agent.vectoring | vectoring.py module loaded
+2026-04-07 15:09:37 | DEBUG    | law_agent.vectoring | Using QDRANT_URL: http://localhost:6333
+2026-04-07 15:09:37 | DEBUG    | law_agent.vectoring | Using EMBEDDING_MODEL_NAME: models/gemini-embedding-001
+2026-04-07 15:09:37 | DEBUG    | law_agent.vectoring | VECTOR_SIZE: 3072
+2026-04-07 15:09:37 | DEBUG    | law_agent.vectoring | CHUNK_SIZE: 1000 | CHUNK_OVERLAP: 100
+2026-04-07 15:09:37 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v2'
+2026-04-07 15:09:38 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:38 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v2' already exists.
+2026-04-07 15:09:38 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v2'
+2026-04-07 15:09:39 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:39 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v2' already exists.
+2026-04-07 15:09:39 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_penal_code_v2'
+2026-04-07 15:09:40 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:40 | INFO     | law_agent.vectoring | Collection 'sri_lanka_penal_code_v2' already exists.
+2026-04-07 15:09:40 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v2'
+2026-04-07 15:09:40 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:40 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v2' already exists.
+2026-04-07 15:09:40 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v2'
+2026-04-07 15:09:41 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:41 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v2' already exists.
+2026-04-07 15:09:41 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v2'
+2026-04-07 15:09:42 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:42 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v2' already exists.
+2026-04-07 15:09:42 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-07 15:09:42 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:42 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-07 15:09:42 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v2'
+2026-04-07 15:09:43 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:43 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v2' already exists.
+2026-04-07 15:09:43 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v4'
+2026-04-07 15:09:45 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:09:45 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v4' already exists.
+2026-04-07 15:09:45 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-07 15:09:45 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-07 15:10:00 | DEBUG    | law_agent.__main__ | User input: explain me about the civil law about sri lanka
+2026-04-07 15:10:00 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-07 15:10:03 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (300 chars)
+2026-04-07 15:10:03 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:10:06 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 15:10:06 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 15:10:06 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_civil_law | query='Sri Lankan civil law'
+2026-04-07 15:10:06 | INFO     | law_agent.vectoring | Searching for: Sri Lankan civil law
+2026-04-07 15:10:06 | INFO     | law_agent.vectoring | Found 3 results
+2026-04-07 15:10:06 | DEBUG    | law_agent.vectoring | Result 0 | score=0.6857 | Act, and the conditions, on which such payments may be 
+allowed;  
+ (b) for the payment out of the C
+2026-04-07 15:10:06 | DEBUG    | law_agent.vectoring | Result 1 | score=0.6842 | Examination or at an equivalent examination in six subjects including Sinhala or 
+Tamil Language, an
+2026-04-07 15:10:06 | DEBUG    | law_agent.vectoring | Result 2 | score=0.6771 | the summons cannot otherwise be served, such summons 
+shall be served by a police officer; or  
+ (b)
+2026-04-07 15:10:06 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_civil_law — 3 result(s) returned
+2026-04-07 15:10:06 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:10:09 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-07 15:10:09 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-07 15:10:09 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-07 15:10:10 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-07 15:10:10 | DEBUG    | law_agent.__main__ | AI response (0 chars)
+2026-04-07 15:11:36 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-07 15:12:04 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-07 15:12:07 | DEBUG    | law_agent.vectoring | vectoring.py module loaded
+2026-04-07 15:12:07 | DEBUG    | law_agent.vectoring | Using QDRANT_URL: http://localhost:6333
+2026-04-07 15:12:07 | DEBUG    | law_agent.vectoring | Using EMBEDDING_MODEL_NAME: models/gemini-embedding-001
+2026-04-07 15:12:07 | DEBUG    | law_agent.vectoring | VECTOR_SIZE: 3072
+2026-04-07 15:12:07 | DEBUG    | law_agent.vectoring | CHUNK_SIZE: 1000 | CHUNK_OVERLAP: 100
+2026-04-07 15:12:07 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v2'
+2026-04-07 15:12:07 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:07 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v2' already exists.
+2026-04-07 15:12:08 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v2'
+2026-04-07 15:12:08 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:08 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v2' already exists.
+2026-04-07 15:12:08 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_penal_code_v2'
+2026-04-07 15:12:09 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:09 | INFO     | law_agent.vectoring | Collection 'sri_lanka_penal_code_v2' already exists.
+2026-04-07 15:12:09 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v2'
+2026-04-07 15:12:10 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:10 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v2' already exists.
+2026-04-07 15:12:10 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v2'
+2026-04-07 15:12:11 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:11 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v2' already exists.
+2026-04-07 15:12:11 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v2'
+2026-04-07 15:12:11 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:11 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v2' already exists.
+2026-04-07 15:12:11 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-07 15:12:12 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:12 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-07 15:12:13 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v2'
+2026-04-07 15:12:13 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:13 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v2' already exists.
+2026-04-07 15:12:13 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v4'
+2026-04-07 15:12:14 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-07 15:12:14 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v4' already exists.
+2026-04-07 15:12:14 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-07 15:12:14 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-07 15:12:29 | DEBUG    | law_agent.__main__ | User input: provide me explonation about sri lanka civil law
+2026-04-07 15:12:29 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-07 15:12:31 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (410 chars)
+2026-04-07 15:12:31 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:12:34 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 15:12:34 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 15:12:34 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_civil_law | query='Sri Lanka civil law'
+2026-04-07 15:12:34 | INFO     | law_agent.vectoring | Searching for: Sri Lanka civil law
+2026-04-07 15:12:34 | INFO     | law_agent.vectoring | Found 3 results
+2026-04-07 15:12:34 | DEBUG    | law_agent.vectoring | Result 0 | score=0.6976 | Act, and the conditions, on which such payments may be 
+allowed;  
+ (b) for the payment out of the C
+2026-04-07 15:12:34 | DEBUG    | law_agent.vectoring | Result 1 | score=0.6967 | the summons cannot otherwise be served, such summons 
+shall be served by a police officer; or  
+ (b)
+2026-04-07 15:12:34 | DEBUG    | law_agent.vectoring | Result 2 | score=0.6956 | Examination or at an equivalent examination in six subjects including Sinhala or 
+Tamil Language, an
+2026-04-07 15:12:34 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_civil_law — 3 result(s) returned
+2026-04-07 15:12:34 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:12:36 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-07 15:12:36 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-07 15:12:36 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-07 15:12:39 | INFO     | law_agent.agent.agent | generator_node() — final response generated (1488 chars)
+2026-04-07 15:12:39 | DEBUG    | law_agent.__main__ | AI response (1488 chars)
+2026-04-07 15:14:13 | DEBUG    | law_agent.__main__ | User input: what is constitusion of sri lanka and provide me explonation
+2026-04-07 15:14:13 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-07 15:14:17 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (500 chars)
+2026-04-07 15:14:17 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:14:19 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 15:14:19 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 15:14:19 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_constitution | query='Constitution of Sri Lanka'
+2026-04-07 15:14:19 | INFO     | law_agent.vectoring | Searching for: Constitution of Sri Lanka
+2026-04-07 15:14:19 | INFO     | law_agent.vectoring | Found 0 results
+2026-04-07 15:14:19 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_constitution — 0 result(s) returned
+2026-04-07 15:14:19 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:14:21 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-07 15:14:21 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-07 15:14:21 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_constitution | query='Constitution of Sri Lanka 1978'
+2026-04-07 15:14:21 | INFO     | law_agent.vectoring | Searching for: Constitution of Sri Lanka 1978
+2026-04-07 15:14:22 | INFO     | law_agent.vectoring | Found 0 results
+2026-04-07 15:14:22 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_constitution — 0 result(s) returned
+2026-04-07 15:14:22 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-07 15:14:26 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-07 15:14:26 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-07 15:14:26 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-07 15:14:28 | INFO     | law_agent.agent.agent | generator_node() — final response generated (402 chars)
+2026-04-07 15:14:28 | DEBUG    | law_agent.__main__ | AI response (402 chars)
+2026-04-07 15:14:44 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-08 20:15:18 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-08 20:15:22 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v2'
+2026-04-08 20:15:22 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:22 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v2' already exists.
+2026-04-08 20:15:23 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v2'
+2026-04-08 20:15:23 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:23 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v2' already exists.
+2026-04-08 20:15:23 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_penal_code_v2'
+2026-04-08 20:15:24 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:24 | INFO     | law_agent.vectoring | Collection 'sri_lanka_penal_code_v2' already exists.
+2026-04-08 20:15:24 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v2'
+2026-04-08 20:15:25 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:25 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v2' already exists.
+2026-04-08 20:15:25 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v2'
+2026-04-08 20:15:26 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:26 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v2' already exists.
+2026-04-08 20:15:26 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v2'
+2026-04-08 20:15:26 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:26 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v2' already exists.
+2026-04-08 20:15:26 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-08 20:15:27 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:27 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-08 20:15:27 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v2'
+2026-04-08 20:15:28 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:28 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v2' already exists.
+2026-04-08 20:15:28 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v4'
+2026-04-08 20:15:28 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-08 20:15:28 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v4' already exists.
+2026-04-08 20:15:29 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-08 20:15:29 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-08 20:15:42 | DEBUG    | law_agent.__main__ | User input: explain me about the criminal law of sri lanka
+2026-04-08 20:15:42 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-08 20:15:45 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (341 chars)
+2026-04-08 20:15:45 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-08 20:15:47 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-08 20:15:47 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-08 20:15:47 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_criminal_law | query='criminal law of sri lanka'
+2026-04-08 20:15:47 | INFO     | law_agent.vectoring | Searching for: criminal law of sri lanka
+2026-04-08 20:15:48 | INFO     | law_agent.vectoring | Found 0 results
+2026-04-08 20:15:48 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_criminal_law — 34 result(s) returned
+2026-04-08 20:15:48 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-08 20:15:50 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-08 20:15:50 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-08 20:15:50 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-08 20:15:51 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-08 20:15:51 | DEBUG    | law_agent.__main__ | AI response (0 chars)

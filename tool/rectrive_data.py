@@ -14,7 +14,7 @@ def retrieve_from_civil_law(query: str):
     logger.info("Tool called: retrieve_from_civil_law | query=%r", query)
     results = civil_law_vector_store.search(query)
     logger.debug("retrieve_from_civil_law — %d result(s) returned", len(results))
-    return results, results
+    return results
 
 
 roman_dutch_law_vector_store = VectorStore(collection_name=config.ROMAN_COLLECTION_NAME)
@@ -25,7 +25,7 @@ def retrieve_from_roman_dutch_law(query: str):
     logger.info("Tool called: retrieve_from_roman_dutch_law | query=%r", query)
     results = roman_dutch_law_vector_store.search(query)
     logger.debug("retrieve_from_roman_dutch_law — %d result(s) returned", len(results))
-    return results, results
+    return results
 
 
 penal_code_vector_store = VectorStore(collection_name=config.PENAL_CODE_COLLECTION_NAME)
@@ -36,7 +36,7 @@ def retrieve_from_penal_code(query: str):
     logger.info("Tool called: retrieve_from_penal_code | query=%r", query)
     results = penal_code_vector_store.search(query)
     logger.debug("retrieve_from_penal_code — %d result(s) returned", len(results))
-    return results, results
+    return results
 
 
 thesawalamai_law_vector_store = VectorStore(collection_name=config.THESAWALAME_COLLECTION_NAME)
@@ -47,8 +47,7 @@ def retrieve_from_thesawalamai_law(query: str):
     logger.info("Tool called: retrieve_from_thesawalamai_law | query=%r", query)
     results = thesawalamai_law_vector_store.search(query)
     logger.debug("retrieve_from_thesawalamai_law — %d result(s) returned", len(results))
-    return results, results
-
+    return results
 
 muslim_law_vector_store = VectorStore(collection_name=config.MUSLIM_COLLECTION_NAME)
 
@@ -58,7 +57,7 @@ def retrieve_from_muslim_law(query: str):
     logger.info("Tool called: retrieve_from_muslim_law | query=%r", query)
     results = muslim_law_vector_store.search(query)
     logger.debug("retrieve_from_muslim_law — %d result(s) returned", len(results))
-    return results, results
+    return results
 
 
 kandyan_law_vector_store = VectorStore(collection_name=config.KANDY_COLLECTION_NAME)
@@ -69,8 +68,7 @@ def retrieve_from_kandyan_law(query: str):
     logger.info("Tool called: retrieve_from_kandyan_law | query=%r", query)
     results = kandyan_law_vector_store.search(query)
     logger.debug("retrieve_from_kandyan_law — %d result(s) returned", len(results))
-    return results, results
-
+    return results
 
 english_law_vector_store = VectorStore(collection_name=config.ENGLISH_COLLECTION_NAME)
 
@@ -80,7 +78,7 @@ def retrieve_from_english_law(query: str):
     logger.info("Tool called: retrieve_from_english_law | query=%r", query)
     results = english_law_vector_store.search(query)
     logger.debug("retrieve_from_english_law — %d result(s) returned", len(results))
-    return results, results
+    return results
 
 
 criminal_law_vector_store = VectorStore(collection_name=config.CRIMINAL_COLLECTION_NAME)
@@ -91,7 +89,7 @@ def retrieve_from_criminal_law(query: str):
     logger.info("Tool called: retrieve_from_criminal_law | query=%r", query)
     results = criminal_law_vector_store.search(query)
     logger.debug("retrieve_from_criminal_law — %d result(s) returned", len(results))
-    return results, results
+    return results
 
 
 constitution_vector_store = VectorStore(collection_name=config.CONSTITUTION_COLLECTION_NAME)
@@ -102,4 +100,4 @@ def retrieve_from_constitution(query: str):
     logger.info("Tool called: retrieve_from_constitution | query=%r", query)
     results = constitution_vector_store.search(query)
     logger.debug("retrieve_from_constitution — %d result(s) returned", len(results))
-    return results, results
+    return results

@@ -1,118 +1,177 @@
-from typing import List, Dict, Any, Optional
+from typing import List, Optional
 from uuid import uuid4
+
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_core.documents import Document
+
 from qdrant_client import QdrantClient
 from qdrant_client.models import PointStruct, VectorParams, Distance
+
 from config import config
 from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-logger.debug("vectoring.py module loaded")
-logger.debug("Using QDRANT_URL: %s", config.QDRANT_URL)
-logger.debug("Using EMBEDDING_MODEL_NAME: %s", config.EMBEDDING_MODEL_NAME)
-logger.debug("VECTOR_SIZE: %s", config.VECTOR_SIZE)
-logger.debug("CHUNK_SIZE: %s | CHUNK_OVERLAP: %s", config.CHUNK_SIZE, config.CHUNK_OVERLAP)
-
 
 class VectorStore:
-    def __init__(self, collection_name: Optional[str] = None):
-        logger.debug("VectorStore.__init__ called with collection_name='%s'", collection_name)
-        self.client = QdrantClient(config.QDRANT_URL)
-        logger.info("QdrantClient initialised at %s", config.QDRANT_URL)
+    def __init__(self, collection_name: str):
+        if not collection_name:
+            raise ValueError("collection_name must be provided")
 
-        self.embedding_model = GoogleGenerativeAIEmbeddings(
-            model=config.EMBEDDING_MODEL_NAME, google_api_key=config.GOOGLE_API_KEY
-        )
-        logger.info("GoogleGenerativeAIEmbeddings initialised (model=%s)", config.EMBEDDING_MODEL_NAME)
+        logger.info("Initializing VectorStore for collection '%s'", collection_name)
 
         self.collection_name = collection_name
-        logger.debug("collection_name set to '%s'", self.collection_name)
+        self.client = QdrantClient(config.QDRANT_URL)
+
+        # ✅ Embedding model (same for indexing + querying)
+        self.embedding_model = GoogleGenerativeAIEmbeddings(
+            model=config.EMBEDDING_MODEL_NAME,
+            google_api_key=config.GOOGLE_API_KEY,
+        )
+
+        # 🔥 Detect vector size dynamically
+        sample_vector = self.embedding_model.embed_query("test")
+        self.vector_size = len(sample_vector)
+
+        logger.info("Detected embedding vector size: %d", self.vector_size)
+
         self._ensure_collection_exists()
 
+    # ---------------------------
+    # 📦 CREATE COLLECTION
+    # ---------------------------
     def _ensure_collection_exists(self):
-        logger.debug("_ensure_collection_exists() — checking collection '%s'", self.collection_name)
         if not self.client.collection_exists(self.collection_name):
-            logger.info("Collection '%s' does not exist — creating…", self.collection_name)
+            logger.info("Creating collection '%s'...", self.collection_name)
+
             self.client.create_collection(
                 collection_name=self.collection_name,
-                vectors_config=VectorParams(size=config.VECTOR_SIZE, distance=Distance.COSINE),
+                vectors_config=VectorParams(
+                    size=self.vector_size,
+                    distance=Distance.COSINE,
+                ),
             )
-            logger.info("Collection '%s' created successfully.", self.collection_name)
-        else:
-            logger.debug("Collection '%s' already exists — skipping creation.", self.collection_name)
 
+            logger.info("Collection created successfully.")
+        else:
+            logger.info("Collection '%s' already exists.", self.collection_name)
+
+    # ---------------------------
+    # 📄 LOAD DOCUMENTS
+    # ---------------------------
     def load_documents(self, file_path: str) -> List[Document]:
-        logger.info("Loading documents from '%s'", file_path)
-        loader = PyPDFLoader(file_path, mode="single")
+        logger.info("Loading PDF: %s", file_path)
+
+        loader = PyPDFLoader(file_path)
         documents = loader.load()
-        logger.info("Loaded %d document(s) from '%s'", len(documents), file_path)
-        for i, doc in enumerate(documents):
-            logger.debug("doc[%d] — chars=%d, metadata=%s", i, len(doc.page_content), doc.metadata)
+
+        logger.info("Loaded %d document(s)", len(documents))
         return documents
 
+    # ---------------------------
+    # ✂️ SPLIT DOCUMENTS
+    # ---------------------------
     def split_documents(self, documents: List[Document]) -> List[Document]:
-        logger.debug("split_documents() — input docs=%d", len(documents))
+        logger.info("Splitting documents...")
+
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=config.CHUNK_SIZE,
-            chunk_overlap=config.CHUNK_OVERLAP,
+            chunk_size=config.CHUNK_SIZE or 1000,
+            chunk_overlap=config.CHUNK_OVERLAP or 200,
         )
+
         texts = text_splitter.split_documents(documents)
-        logger.info("Split %d document(s) into %d chunk(s)", len(documents), len(texts))
-        if texts:
-            logger.debug("First chunk preview: %r", texts[0].page_content[:120])
+
+        logger.info("Created %d chunks", len(texts))
         return texts
 
-    def index_documents(self, texts: List[Document], collection_name: str):
-        logger.info("index_documents() — indexing %d chunk(s) into collection '%s'", len(texts), collection_name)
+    # ---------------------------
+    # 📥 INDEX DOCUMENTS
+    # ---------------------------
+    def index_documents(self, texts: List[Document]):
         if not texts:
-            logger.warning("No texts to index — returning early.")
+            logger.warning("No texts to index.")
             return
 
-        document_ids = [str(uuid4()) for _ in range(len(texts))]
-        logger.debug("Generated %d UUIDs", len(document_ids))
+        logger.info("Indexing %d chunks...", len(texts))
 
-        logger.info("Generating embeddings via GoogleGenerativeAIEmbeddings…")
-        document_vectors = self.embedding_model.embed_documents(
-            [t.page_content for t in texts]
-        )
-        logger.info(
-            "Received %d embedding vector(s), each dim=%d",
-            len(document_vectors),
-            len(document_vectors[0]),
-        )
+        ids = [str(uuid4()) for _ in texts]
+        contents = [t.page_content for t in texts]
 
-        logger.info("Upserting %d point(s) to Qdrant collection '%s'…", len(texts), collection_name)
+        # 🔥 Generate embeddings
+        vectors = self.embedding_model.embed_documents(contents)
+
+        logger.info("Generated %d embeddings", len(vectors))
+
+        # 🔍 Safety check
+        if len(vectors[0]) != self.vector_size:
+            raise ValueError("Embedding dimension mismatch!")
+
+        # 🔥 Upsert into Qdrant
         self.client.upsert(
-            collection_name=collection_name,
+            collection_name=self.collection_name,
             points=[
                 PointStruct(
-                    id=doc_id,
+                    id=id_,
                     vector=vec,
-                    payload={"page_content": text.page_content, "metadata": text.metadata},
+                    payload={
+                        "page_content": text.page_content,
+                        "metadata": text.metadata,
+                    },
                 )
-                for doc_id, vec, text in zip(document_ids, document_vectors, texts)
+                for id_, vec, text in zip(ids, vectors, texts)
             ],
         )
-        logger.info("Upsert complete — %d point(s) stored in '%s'.", len(texts), collection_name)
 
-    def search(self, query: str, limit: int = 3) -> List[Any]:
-        logger.debug("search() — query=%r, limit=%d, collection='%s'", query, limit, self.collection_name)
+        logger.info("Indexing completed successfully.")
+
+        # Debug count
+        count = self.client.count(collection_name=self.collection_name)
+        logger.info("Total vectors in '%s': %s", self.collection_name, count)
+
+    # ---------------------------
+    # 🔍 SEARCH (FIXED)
+    # ---------------------------
+    def search(self, query: str, limit: int = 5) -> str:
+        logger.info("Searching for: %s", query)
+
+        if not query.strip():
+            return "Empty query."
+
+        # 🔥 Embed query
         query_vector = self.embedding_model.embed_query(query)
-        logger.debug("Query embedding generated — vector dim=%d", len(query_vector))
 
-        search_result = self.client.query_points(
+        # 🔥 Search Qdrant
+        results = self.client.query_points(
             collection_name=self.collection_name,
             query=query_vector,
-            with_payload=True,
             limit=limit,
+            with_payload=True,
         ).points
 
-        logger.info("Search returned %d result(s) for query %r", len(search_result), query)
-        for i, point in enumerate(search_result):
-            snippet = str(point.payload.get("page_content", ""))[:100]
-            logger.debug("result[%d] score=%.4f | preview=%r", i, point.score, snippet)
-        return search_result
+        logger.info("Found %d results", len(results))
+
+        # ❌ No results
+        if not results:
+            return "No relevant legal documents found."
+
+        # ✅ Format for LLM (CRITICAL FIX)
+        formatted_results = []
+
+        for i, r in enumerate(results):
+            content = r.payload.get("page_content", "")
+            metadata = r.payload.get("metadata", {})
+
+            preview = content[:100].replace("\n", " ")
+            logger.debug("Result %d | score=%.4f | %s", i, r.score, preview)
+
+            formatted_results.append(
+                f"LAW EXTRACT:\n{content}\n\nREFERENCE:\n{metadata}"
+            )
+
+        final_output = "\n\n---\n\n".join(formatted_results)
+
+        logger.debug("Final formatted output length: %d chars", len(final_output))
+
+        return final_output
