@@ -149,7 +149,8 @@ class VectorStore:
             limit=limit,
             with_payload=True,
         ).points
-
+        print("search results =====> ")
+        print(results)
         logger.info("Found %d results", len(results))
 
         # ❌ No results
