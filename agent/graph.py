@@ -36,6 +36,7 @@ def planner_node(state: AgentState):
     # We use LLM without bound tools to avoid the planner attempting tool calls
     plan_response = planner_agent.invoke({"messages": prompt})
     final_plan_msg = plan_response["messages"][-1]
+    
     logger.debug("planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
 
     return {"plan": final_plan_msg.content}
@@ -62,10 +63,7 @@ def retriever_node(state: AgentState):
 def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
     messages = state.get("messages", [])
-
-    plan = state.get("plan", "")
-    system_prompt = f"{ANSWER_AGENT_PROMPT}\n\n<EXECUTION_PLAN>\n{plan}\n</EXECUTION_PLAN>"
-    prompt = [SystemMessage(content=system_prompt)] + list(messages)
+    prompt =  list(messages)
 
     # invoke using response_agent instead of llm directly
     # since response_agent is also built with create_agent, it returns a dict
