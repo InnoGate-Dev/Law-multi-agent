@@ -774,3 +774,233 @@ During task with name 'tools' and id '0281429e-8430-b417-7c69-05ee2558f6af'
 2026-04-08 20:36:30 | DEBUG    | law_agent.agent.agent | generator_node() — entry
 2026-04-08 20:36:32 | INFO     | law_agent.agent.agent | generator_node() — final response generated (1097 chars)
 2026-04-08 20:36:32 | DEBUG    | law_agent.__main__ | AI response (1097 chars)
+2026-04-08 21:18:39 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-09 09:29:53 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-09 09:29:53 | INFO     | law_agent.__main__ | Processing sri_lanka_constitution_v3_v4 from data/constitution.pdf
+2026-04-09 09:29:53 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v3_v4'
+2026-04-09 09:29:54 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:29:54 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_constitution_v3_v4'...
+2026-04-09 09:29:54 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:29:54 | INFO     | law_agent.vectoring | Loading PDF: data/constitution.pdf
+2026-04-09 09:30:02 | INFO     | law_agent.vectoring | Loaded 306 document(s)
+2026-04-09 09:30:02 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:30:02 | INFO     | law_agent.vectoring | Created 635 chunks
+2026-04-09 09:30:02 | INFO     | law_agent.vectoring | Indexing 635 chunks...
+2026-04-09 09:30:38 | INFO     | law_agent.vectoring | Generated 635 embeddings
+2026-04-09 09:30:39 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:30:39 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_constitution_v3_v4': count=635
+2026-04-09 09:30:39 | INFO     | law_agent.__main__ | Processing sri_lanka_muslim_law_v1_v2 from data/mad134294.pdf
+2026-04-09 09:30:39 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v1_v2'
+2026-04-09 09:30:40 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:30:40 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_muslim_law_v1_v2'...
+2026-04-09 09:30:40 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:30:40 | INFO     | law_agent.vectoring | Loading PDF: data/mad134294.pdf
+2026-04-09 09:30:41 | INFO     | law_agent.vectoring | Loaded 29 document(s)
+2026-04-09 09:30:41 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:30:41 | INFO     | law_agent.vectoring | Created 130 chunks
+2026-04-09 09:30:41 | INFO     | law_agent.vectoring | Indexing 130 chunks...
+2026-04-09 09:30:49 | INFO     | law_agent.vectoring | Generated 130 embeddings
+2026-04-09 09:30:49 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:30:49 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_muslim_law_v1_v2': count=130
+2026-04-09 09:30:49 | INFO     | law_agent.__main__ | Processing sri_lanka_thesawalame_law_v1_v2 from data/t73188.pdf
+2026-04-09 09:30:49 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v1_v2'
+2026-04-09 09:30:50 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:30:50 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_thesawalame_law_v1_v2'...
+2026-04-09 09:30:50 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:30:50 | INFO     | law_agent.vectoring | Loading PDF: data/t73188.pdf
+2026-04-09 09:30:51 | INFO     | law_agent.vectoring | Loaded 17 document(s)
+2026-04-09 09:30:51 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:30:51 | INFO     | law_agent.vectoring | Created 93 chunks
+2026-04-09 09:30:51 | INFO     | law_agent.vectoring | Indexing 93 chunks...
+2026-04-09 09:30:58 | INFO     | law_agent.vectoring | Generated 93 embeddings
+2026-04-09 09:30:58 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:30:58 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_thesawalame_law_v1_v2': count=93
+2026-04-09 09:30:58 | INFO     | law_agent.__main__ | Processing sri_lanka_kandy_law_v1_v2 from data/kl71160.pdf
+2026-04-09 09:30:58 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v1_v2'
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_kandy_law_v1_v2'...
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Loading PDF: data/kl71160.pdf
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Loaded 7 document(s)
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Created 33 chunks
+2026-04-09 09:30:59 | INFO     | law_agent.vectoring | Indexing 33 chunks...
+2026-04-09 09:31:01 | INFO     | law_agent.vectoring | Generated 33 embeddings
+2026-04-09 09:31:01 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:31:01 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_kandy_law_v1_v2': count=33
+2026-04-09 09:31:01 | INFO     | law_agent.__main__ | Processing sri_lanka_criminal_law_v1_v2 from data/Code-of-Criminal-Procedure-Act-No-15-of-1979-E.pdf
+2026-04-09 09:31:01 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v1_v2'
+2026-04-09 09:31:02 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:31:02 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_criminal_law_v1_v2'...
+2026-04-09 09:31:02 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:31:02 | INFO     | law_agent.vectoring | Loading PDF: data/Code-of-Criminal-Procedure-Act-No-15-of-1979-E.pdf
+2026-04-09 09:31:06 | INFO     | law_agent.vectoring | Loaded 151 document(s)
+2026-04-09 09:31:06 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:31:06 | INFO     | law_agent.vectoring | Created 520 chunks
+2026-04-09 09:31:06 | INFO     | law_agent.vectoring | Indexing 520 chunks...
+2026-04-09 09:31:33 | INFO     | law_agent.vectoring | Generated 520 embeddings
+2026-04-09 09:31:34 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:31:34 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_criminal_law_v1_v2': count=520
+2026-04-09 09:31:34 | INFO     | law_agent.__main__ | Processing sri_lanka_civil_law_v1_v2 from data/CIVIL-PROCEDURE-CODE.pdf
+2026-04-09 09:31:34 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v1_v2'
+2026-04-09 09:31:35 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:31:35 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_civil_law_v1_v2'...
+2026-04-09 09:31:35 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:31:35 | INFO     | law_agent.vectoring | Loading PDF: data/CIVIL-PROCEDURE-CODE.pdf
+2026-04-09 09:31:42 | INFO     | law_agent.vectoring | Loaded 211 document(s)
+2026-04-09 09:31:42 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:31:42 | INFO     | law_agent.vectoring | Created 974 chunks
+2026-04-09 09:31:42 | INFO     | law_agent.vectoring | Indexing 974 chunks...
+2026-04-09 09:32:34 | INFO     | law_agent.vectoring | Generated 974 embeddings
+2026-04-09 09:33:22 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-09 09:33:22 | INFO     | law_agent.__main__ | Processing sri_lanka_civil_law_v1_v2 from data/CIVIL-PROCEDURE-CODE.pdf
+2026-04-09 09:33:22 | INFO     | law_agent.__main__ | Deleting collection sri_lanka_civil_law_v1_v2
+2026-04-09 09:33:22 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v1_v2'
+2026-04-09 09:33:23 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:33:23 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_civil_law_v1_v2'...
+2026-04-09 09:33:23 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:33:23 | INFO     | law_agent.vectoring | Loading PDF: data/CIVIL-PROCEDURE-CODE.pdf
+2026-04-09 09:33:29 | INFO     | law_agent.vectoring | Loaded 211 document(s)
+2026-04-09 09:33:29 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:33:29 | INFO     | law_agent.vectoring | Created 974 chunks
+2026-04-09 09:33:29 | INFO     | law_agent.vectoring | Indexing 974 chunks...
+2026-04-09 09:34:22 | INFO     | law_agent.vectoring | Generated 974 embeddings
+2026-04-09 09:34:25 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:34:25 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_civil_law_v1_v2': count=974
+2026-04-09 09:34:25 | WARNING  | law_agent.__main__ | Skipping ENGLISH_COLLECTION_NAME. Collection: sri_lanka_english_law_v2, PDF path: None, Exists: False
+2026-04-09 09:34:25 | INFO     | law_agent.__main__ | Processing sri_lanka_roman_law_v1_v2 from data/25_19YaleLJ156_1909_1910_.pdf
+2026-04-09 09:34:25 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v1_v2'
+2026-04-09 09:34:25 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:34:25 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_roman_law_v1_v2'...
+2026-04-09 09:34:26 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:34:26 | INFO     | law_agent.vectoring | Loading PDF: data/25_19YaleLJ156_1909_1910_.pdf
+2026-04-09 09:34:26 | INFO     | law_agent.vectoring | Loaded 6 document(s)
+2026-04-09 09:34:26 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:34:26 | INFO     | law_agent.vectoring | Created 16 chunks
+2026-04-09 09:34:26 | INFO     | law_agent.vectoring | Indexing 16 chunks...
+2026-04-09 09:34:27 | INFO     | law_agent.vectoring | Generated 16 embeddings
+2026-04-09 09:34:27 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:34:27 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_roman_law_v1_v2': count=16
+2026-04-09 09:34:27 | INFO     | law_agent.__main__ | Processing sri_lanka_pannal_code_v1_v2 from data/penal.pdf
+2026-04-09 09:34:27 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_pannal_code_v1_v2'
+2026-04-09 09:34:28 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:34:28 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_pannal_code_v1_v2'...
+2026-04-09 09:34:28 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:34:28 | INFO     | law_agent.vectoring | Loading PDF: data/penal.pdf
+2026-04-09 09:34:31 | INFO     | law_agent.vectoring | Loaded 166 document(s)
+2026-04-09 09:34:31 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:34:31 | INFO     | law_agent.vectoring | Created 494 chunks
+2026-04-09 09:34:31 | INFO     | law_agent.vectoring | Indexing 494 chunks...
+2026-04-09 09:34:56 | INFO     | law_agent.vectoring | Generated 494 embeddings
+2026-04-09 09:34:57 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:34:57 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_pannal_code_v1_v2': count=494
+2026-04-09 09:34:57 | INFO     | law_agent.__main__ | Processing Evidence Law sri_lanka_evidence_law_v1_v2 from data/Evidence-Ordinance-Consolidated-2024.pdf
+2026-04-09 09:34:57 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_evidence_law_v1_v2'
+2026-04-09 09:34:58 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:34:58 | INFO     | law_agent.vectoring | Creating collection 'sri_lanka_evidence_law_v1_v2'...
+2026-04-09 09:34:58 | INFO     | law_agent.vectoring | Collection created successfully.
+2026-04-09 09:34:58 | INFO     | law_agent.vectoring | Loading PDF: data/Evidence-Ordinance-Consolidated-2024.pdf
+2026-04-09 09:35:00 | INFO     | law_agent.vectoring | Loaded 85 document(s)
+2026-04-09 09:35:00 | INFO     | law_agent.vectoring | Splitting documents...
+2026-04-09 09:35:00 | INFO     | law_agent.vectoring | Created 202 chunks
+2026-04-09 09:35:00 | INFO     | law_agent.vectoring | Indexing 202 chunks...
+2026-04-09 09:35:11 | INFO     | law_agent.vectoring | Generated 202 embeddings
+2026-04-09 09:35:12 | INFO     | law_agent.vectoring | Indexing completed successfully.
+2026-04-09 09:35:12 | INFO     | law_agent.vectoring | Total vectors in 'sri_lanka_evidence_law_v1_v2': count=202
+2026-04-09 09:45:50 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-09 09:45:53 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v1_v2'
+2026-04-09 09:45:54 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:54 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v1_v2' already exists.
+2026-04-09 09:45:54 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v1_v2'
+2026-04-09 09:45:55 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:55 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v1_v2' already exists.
+2026-04-09 09:45:55 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_pannal_code_v1_v2'
+2026-04-09 09:45:56 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:56 | INFO     | law_agent.vectoring | Collection 'sri_lanka_pannal_code_v1_v2' already exists.
+2026-04-09 09:45:56 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v1_v2'
+2026-04-09 09:45:56 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:56 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v1_v2' already exists.
+2026-04-09 09:45:56 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v1_v2'
+2026-04-09 09:45:57 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:57 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v1_v2' already exists.
+2026-04-09 09:45:57 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v1_v2'
+2026-04-09 09:45:58 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:58 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v1_v2' already exists.
+2026-04-09 09:45:58 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-09 09:45:59 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:59 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-09 09:45:59 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v1_v2'
+2026-04-09 09:45:59 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:45:59 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v1_v2' already exists.
+2026-04-09 09:45:59 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v3_v4'
+2026-04-09 09:46:00 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 09:46:00 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v3_v4' already exists.
+2026-04-09 09:46:00 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-09 09:46:00 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-09 09:46:29 | DEBUG    | law_agent.__main__ | User input: provide me the overview about srilankan constitusion
+2026-04-09 09:46:29 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-09 09:46:32 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (423 chars)
+2026-04-09 09:46:32 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 09:46:34 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-09 09:46:34 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-09 09:46:34 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_constitution | query='overview about srilankan constitution'
+2026-04-09 09:46:34 | INFO     | law_agent.vectoring | Searching for: overview about srilankan constitution
+2026-04-09 09:46:34 | INFO     | law_agent.vectoring | Found 5 results
+2026-04-09 09:46:34 | DEBUG    | law_agent.vectoring | Result 0 | score=0.7625 | ii  The Constitution of the Democratic Socialist Republic of Sri Lanka
+2026-04-09 09:46:34 | DEBUG    | law_agent.vectoring | Result 1 | score=0.7575 | iv  The Constitution of the Democratic Socialist Republic of Sri Lanka
+2026-04-09 09:46:34 | DEBUG    | law_agent.vectoring | Result 2 | score=0.7508 | The Constitution of the Democratic Socialist Republic of Sri Lanka    CHAPTER I  THE PEOPLE, THE STA
+2026-04-09 09:46:34 | DEBUG    | law_agent.vectoring | Result 3 | score=0.7491 | v  The Constitution of the Democratic Socialist Republic of Sri Lanka  CONTENTS     Article Page  CH
+2026-04-09 09:46:34 | DEBUG    | law_agent.vectoring | Result 4 | score=0.7483 | xxi The Constitution of the Democratic Socialist Republic of Sri Lanka    SVASTI    The PEOPLE OF SR
+2026-04-09 09:46:34 | DEBUG    | law_agent.vectoring | Final formatted output length: 4562 chars
+2026-04-09 09:46:34 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_constitution — 4562 char(s) returned
+2026-04-09 09:46:34 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 09:46:43 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-09 09:46:43 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-09 09:46:43 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-09 09:46:46 | INFO     | law_agent.agent.agent | generator_node() — final response generated (1981 chars)
+2026-04-09 09:46:46 | DEBUG    | law_agent.__main__ | AI response (1981 chars)
+2026-04-09 10:09:00 | DEBUG    | law_agent.__main__ | User input: provide me overview about the srilankan criminal law
+2026-04-09 10:09:00 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-09 10:09:02 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (551 chars)
+2026-04-09 10:09:02 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 10:09:04 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-09 10:09:04 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-09 10:09:04 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_criminal_law | query='overview of Sri Lankan criminal law'
+2026-04-09 10:09:04 | INFO     | law_agent.vectoring | Searching for: overview of Sri Lankan criminal law
+2026-04-09 10:09:04 | INFO     | law_agent.vectoring | Found 5 results
+2026-04-09 10:09:04 | DEBUG    | law_agent.vectoring | Result 0 | score=0.7337 | an act towards the commission of that offence he may be convicted of  an attempt to commit that offe
+2026-04-09 10:09:04 | DEBUG    | law_agent.vectoring | Result 1 | score=0.7238 | "Judge.""Judge" means the presiding officer of a court and includes a Judge of the Supreme  Court, C
+2026-04-09 10:09:04 | DEBUG    | law_agent.vectoring | Result 2 | score=0.7233 | over offences  committed on  territorial  waters.    (3) An offence committed on the territorial wat
+2026-04-09 10:09:04 | DEBUG    | law_agent.vectoring | Result 3 | score=0.7232 | the President of the Republic of Sri Lanka.   CHAPTER XXVII   OF PREVIOUS ACQUITTALS OR CONVICTIONS 
+2026-04-09 10:09:04 | DEBUG    | law_agent.vectoring | Result 4 | score=0.7225 | Criminal Procedure Act.     PART I  CHAPTER I   PRELIMINARY  Interpretation. 2. In this Code unless 
+2026-04-09 10:09:04 | DEBUG    | law_agent.vectoring | Final formatted output length: 6121 chars
+2026-04-09 10:09:04 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_criminal_law — 6121 char(s) returned
+2026-04-09 10:09:04 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 10:09:16 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-09 10:09:16 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-09 10:09:16 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-09 10:09:17 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-09 10:09:17 | DEBUG    | law_agent.__main__ | AI response (0 chars)
+2026-04-09 10:10:01 | DEBUG    | law_agent.__main__ | User input: explain me about the civil law.
+2026-04-09 10:10:01 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-09 10:10:03 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (0 chars)
+2026-04-09 10:10:03 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 10:10:05 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-09 10:10:05 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-09 10:10:05 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_civil_law | query='overview of Sri Lankan civil law'
+2026-04-09 10:10:05 | INFO     | law_agent.vectoring | Searching for: overview of Sri Lankan civil law
+2026-04-09 10:10:05 | INFO     | law_agent.vectoring | Found 5 results
+2026-04-09 10:10:05 | DEBUG    | law_agent.vectoring | Result 0 | score=0.7136 | prevention or redress of which an  action may be brought, and  includes the denial of a right, the  
+2026-04-09 10:10:05 | DEBUG    | law_agent.vectoring | Result 1 | score=0.7084 | CIVIL PROCEDURE CODE [Cap. 105 provisions of any enactment, may have from  time to time been laid do
+2026-04-09 10:10:05 | DEBUG    | law_agent.vectoring | Result 2 | score=0.6989 | having authority in, Sri Lanka; “ foreign judgment ” means the judgment  of a foreign court; “ Judge
+2026-04-09 10:10:05 | DEBUG    | law_agent.vectoring | Result 3 | score=0.6949 | entered ex parte, the period during which  the same should not be made absolute shall  be computed f
+2026-04-09 10:10:05 | DEBUG    | law_agent.vectoring | Result 4 | score=0.6890 | ground for which marriage may, by the law  applicable in Sri Lanka to his or her case,  be dissolved
+2026-04-09 10:10:05 | DEBUG    | law_agent.vectoring | Final formatted output length: 6660 chars
+2026-04-09 10:10:05 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_civil_law — 6660 char(s) returned
+2026-04-09 10:10:05 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 10:10:19 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-09 10:10:19 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-09 10:10:19 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-09 10:10:20 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-09 10:10:20 | DEBUG    | law_agent.__main__ | AI response (0 chars)
+2026-04-09 11:27:22 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.

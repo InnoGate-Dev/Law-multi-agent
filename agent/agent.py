@@ -54,10 +54,10 @@ def planner_node(state: AgentState):
     logger.debug("planner_node() — entry")
     messages = state.get("messages", [])
 
-    planner_prompt = [PLANNER_AGENT_PROMPT] + list(messages)
+    prompt = [SystemMessage(content=PLANNER_AGENT_PROMPT)] + list(messages)
 
     # We use LLM without bound tools to avoid the planner attempting tool calls
-    plan_response = llm.invoke(planner_prompt)
+    plan_response = llm.invoke(prompt)
     logger.debug("planner_node() — plan generated (%d chars)", len(plan_response.content))
 
     return {"plan": plan_response.content}
@@ -71,7 +71,8 @@ def retriever_node(state: AgentState):
     # Bind tools to enable the LLM to call them
     llm_with_tools = llm.bind_tools(tools)
 
-    prompt = [RETRIEVAL_AGENT_PROMPT] + list(messages)
+    system_prompt = f"{RETRIEVAL_AGENT_PROMPT}\n\n<EXECUTION_PLAN>\n{plan}\n</EXECUTION_PLAN>"
+    prompt = [SystemMessage(content=system_prompt)] + list(messages)
 
     response = llm_with_tools.invoke(prompt)
     tool_calls = getattr(response, "tool_calls", [])
@@ -97,7 +98,9 @@ def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
     messages = state.get("messages", [])
 
-    prompt = [ANSWER_AGENT_PROMPT] + list(messages)
+    plan = state.get("plan", "")
+    system_prompt = f"{ANSWER_AGENT_PROMPT}\n\n<EXECUTION_PLAN>\n{plan}\n</EXECUTION_PLAN>"
+    prompt = [SystemMessage(content=system_prompt)] + list(messages)
 
     final_response = llm.invoke(prompt)
     logger.info("generator_node() — final response generated (%d chars)", len(final_response.content))

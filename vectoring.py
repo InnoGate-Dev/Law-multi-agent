@@ -39,9 +39,6 @@ class VectorStore:
 
         self._ensure_collection_exists()
 
-    # ---------------------------
-    # 📦 CREATE COLLECTION
-    # ---------------------------
     def _ensure_collection_exists(self):
         if not self.client.collection_exists(self.collection_name):
             logger.info("Creating collection '%s'...", self.collection_name)
@@ -58,9 +55,6 @@ class VectorStore:
         else:
             logger.info("Collection '%s' already exists.", self.collection_name)
 
-    # ---------------------------
-    # 📄 LOAD DOCUMENTS
-    # ---------------------------
     def load_documents(self, file_path: str) -> List[Document]:
         logger.info("Loading PDF: %s", file_path)
 
@@ -70,9 +64,7 @@ class VectorStore:
         logger.info("Loaded %d document(s)", len(documents))
         return documents
 
-    # ---------------------------
-    # ✂️ SPLIT DOCUMENTS
-    # ---------------------------
+
     def split_documents(self, documents: List[Document]) -> List[Document]:
         logger.info("Splitting documents...")
 
@@ -86,9 +78,6 @@ class VectorStore:
         logger.info("Created %d chunks", len(texts))
         return texts
 
-    # ---------------------------
-    # 📥 INDEX DOCUMENTS
-    # ---------------------------
     def index_documents(self, texts: List[Document]):
         if not texts:
             logger.warning("No texts to index.")
@@ -108,21 +97,26 @@ class VectorStore:
         if len(vectors[0]) != self.vector_size:
             raise ValueError("Embedding dimension mismatch!")
 
-        # 🔥 Upsert into Qdrant
-        self.client.upsert(
-            collection_name=self.collection_name,
-            points=[
-                PointStruct(
-                    id=id_,
-                    vector=vec,
-                    payload={
-                        "page_content": text.page_content,
-                        "metadata": text.metadata,
-                    },
-                )
-                for id_, vec, text in zip(ids, vectors, texts)
-            ],
-        )
+        # 🔥 Upsert into Qdrant in batches
+        points = [
+            PointStruct(
+                id=id_,
+                vector=vec,
+                payload={
+                    "page_content": text.page_content,
+                    "metadata": text.metadata,
+                },
+            )
+            for id_, vec, text in zip(ids, vectors, texts)
+        ]
+        
+        batch_size = 100
+        for i in range(0, len(points), batch_size):
+            batch = points[i:i+batch_size]
+            self.client.upsert(
+                collection_name=self.collection_name,
+                points=batch,
+            )
 
         logger.info("Indexing completed successfully.")
 
