@@ -78,49 +78,47 @@ async def chat_stream(session_id: str):
         try:
             logger.info("Starting stream for session %s", session_id)
             
-            # Since the graph is synchronous, we run it in a thread pool to avoid blocking the event loop
-            # and we use the 'values' stream mode to observe transitions.
-            
-            final_content = ""
-            
-            # Wrap the synchronous generator in an iterator we can run in a separate thread
-            def run_sync_stream():
-                events = []
-                for event in supervisor_agent.stream(
-                    {"messages": messages},
-                    stream_mode="values",
-                    config=thread_config
-                ):
-                    events.append(event)
-                return events
+            # Using astream with stream_mode="updates" allows us to see node transitions
+            async for event in supervisor_agent.astream(
+                {"messages": messages},
+                stream_mode="updates",
+                config=thread_config
+            ):
+                for node_name, updates in event.items():
+                    # Map node names to user-friendly status updates
+                    status_map = {
+                        "planner": "Planning the response...",
+                        "retriever": "Searching verified Sri Lankan statutes...",
+                        "generator": "Synthesizing legal advice..."
+                    }
+                    
+                    if node_name in status_map:
+                        yield {
+                            "data": json.dumps({
+                                "type": "status", 
+                                "content": status_map[str(node_name)]
+                            })
+                        }
+                    
+                    # If this is the generator node, we might want to stream the content
+                    # Note: currently the nodes themselves are synchronous, so they return full content.
+                    # In a fully streaming setup, nodes would yield tokens.
+                    if node_name == "generator" and "messages" in updates:
+                        last_msg = updates["messages"][-1]
+                        content = getattr(last_msg, "content", "")
+                        if content:
+                            yield {
+                                "data": json.dumps({
+                                    "type": "token", 
+                                    "content": content
+                                })
+                            }
 
-            events = await asyncio.to_thread(run_sync_stream)
-            
-            if events:
-                final_state = events[-1]
-                final_messages = final_state.get("messages", [])
-                if final_messages:
-                    last_msg = final_messages[-1]
-                    if hasattr(last_msg, "content"):
-                        final_content = last_msg.content
-                    elif isinstance(last_msg, dict) and "content" in last_msg:
-                        final_content = last_msg["content"]
-                    else:
-                        final_content = str(last_msg)
-            
-            if final_content:
-                # To simulate streaming and satisfy the frontend's expectation of tokens,
-                # we could chunk the final content, but for now we send it in one go.
-                # The frontend's route.ts processes line-by-line SSE.
-                yield {
-                    "data": json.dumps({"type": "token", "content": final_content})
-                }
-                logger.info("Stream complete for session %s", session_id)
-            else:
-                logger.error("No content generated for session %s", session_id)
-                yield {
-                    "data": json.dumps({"type": "error", "content": "No response generated"})
-                }
+            # Explicitly signal completion to help frontend state management
+            yield {
+                "data": json.dumps({"type": "done"})
+            }
+            logger.info("Stream complete for session %s", session_id)
                     
         except Exception as e:
             logger.error("Error in event_generator for session %s: %s", session_id, e, exc_info=True)

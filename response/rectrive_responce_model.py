@@ -11,13 +11,13 @@ class RetrievalStatus(str, Enum):
 
 class DocumentChunk(BaseModel):
     chunk_id: str
-    source_document: str = Field(..., description="Act name, case citation, or article reference")
+    source_document: str = Field(..., description="Act name, case citation, or article reference. MUST NOT BE THE PAGE NUMBERS OR DOCUMENT NAMES. MUST BE LABLEED BAESD ON THE LEGALE DOMAIN")
     domain: LegalDomain
     content: str = Field(..., description="Retrieved text content")
     relevance_score: float = Field(..., ge=0.0, le=1.0)
     section_reference: Optional[str] = Field(
         default=None,
-        description="e.g. 'Section 303', 'Article 12(1)', 'Chapter IV'"
+        description=" references must be based on chapters, sections and sendances.  MUST NOT BE THE PAGE NUMBERS OR DOCUMENT NAMES. e.g. 'Chapter 1 Section 303', 'Article 12(1)', 'Chapter IV'"
     )
     retrieval_tool_used: str
 
