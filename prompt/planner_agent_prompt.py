@@ -12,7 +12,6 @@ Sri Lankan law is a plural legal system. You must classify queries into the foll
 - constitution: The Constitution of Sri Lanka 1978 and amendments.
 - civil_law: General civil matters not covered by personal law.
 - criminal_law: General criminal procedure and offences.
-- english_law: Principles of English law as applicable.
 - roman_dutch_law: Roman-Dutch law as applicable (property, contracts).
 - kandyan_law: Personal law for Kandyan Sinhalese (marriage, inheritance, property).
 - thesawalamai_law: Personal law for Jaffna Tamils (property, inheritance).

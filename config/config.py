@@ -25,9 +25,6 @@ CRIMINAL_COLLECTION_NAME = (
 CIVIL_COLLECTION_NAME = (
     os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law") + "_v2"
 )
-ENGLISH_COLLECTION_NAME = (
-    os.getenv("ENGLISH_COLLECTION_NAME", "sri_lanka_english_law") + "_v2"
-)
 ROMAN_COLLECTION_NAME = (
     os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law") + "_v2"
 )
@@ -53,13 +50,6 @@ if (
 ):
     CONSTITUTION_PDF_PATH = os.path.join("data", CONSTITUTION_PDF_PATH)
 
-ENGLISH_LAW_PDF_PATH = os.getenv("ENGLISH_LAW_PDF_PATH")
-if (
-    ENGLISH_LAW_PDF_PATH
-    and not os.path.exists(ENGLISH_LAW_PDF_PATH)
-    and os.path.exists(os.path.join("data", ENGLISH_LAW_PDF_PATH))
-):
-    ENGLISH_LAW_PDF_PATH = os.path.join("data", ENGLISH_LAW_PDF_PATH)
 
 MUSLIM_LAW_PDF_PATH = os.getenv("MUSLIM_LAW_PDF_PATH")
 if (

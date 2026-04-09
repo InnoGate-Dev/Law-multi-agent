@@ -74,16 +74,6 @@ def retrieve_from_kandyan_law(query: str):
 
 
 @tool
-def retrieve_from_english_law(query: str):
-    """Retrieve information from English law as applied in Sri Lanka based on the query."""
-    logger.info("Tool called: retrieve_from_english_law | query=%r", query)
-    store = get_vector_store(config.ENGLISH_COLLECTION_NAME)
-    results = store.search(query)
-    logger.debug("retrieve_from_english_law — %d char(s) returned", len(results))
-    return results
-
-
-@tool
 def retrieve_from_criminal_law(query: str):
     """Retrieve information from Sri Lankan criminal law documents based on the query."""
     logger.info("Tool called: retrieve_from_criminal_law | query=%r", query)

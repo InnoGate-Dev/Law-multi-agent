@@ -24,7 +24,6 @@ def main():
 
     document_data = [
         (config.CONSTITUTION_PDF_PATH, config.CONSTITUTION_COLLECTION_NAME),
-        (config.ENGLISH_LAW_PDF_PATH, config.ENGLISH_COLLECTION_NAME),
         (config.MUSLIM_LAW_PDF_PATH, config.MUSLIM_COLLECTION_NAME),
         (config.THESAWALAMAI_LAW_PDF_PATH, config.THESAWALAME_COLLECTION_NAME),
         (config.CIVIL_LAW_PDF_PATH, config.CIVIL_COLLECTION_NAME),
@@ -43,7 +42,7 @@ def main():
 
     print("\n" + "="*50)
     print("LawAI - Sri Lankan Law Assistant")
-    print("Covering: Constitution, Civil, Criminal, English, Penal Code,")
+    print("Covering: Constitution, Civil, Criminal, Penal Code,")
     print("Roman-Dutch, Kandyan, Thesawalamai, and Muslim Law")
     print("Type 'exit' or 'quit' to end the session.")
     print("Type 'reset' to start a new conversation.")
