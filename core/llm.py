@@ -5,6 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 from config import GOOGLE_API_KEY, MODEL_NAME
 from core.logger import get_logger
+from langchain.agents import create_agent
 
 logger = get_logger(__name__)
 
@@ -23,3 +24,5 @@ llm = ChatGoogleGenerativeAI(
 )
 
 logger.info("ChatGoogleGenerativeAI initialised (model=%s)", MODEL_NAME)
+
+

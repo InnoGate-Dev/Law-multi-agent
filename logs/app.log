@@ -1004,3 +1004,128 @@ During task with name 'tools' and id '0281429e-8430-b417-7c69-05ee2558f6af'
 2026-04-09 10:10:20 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
 2026-04-09 10:10:20 | DEBUG    | law_agent.__main__ | AI response (0 chars)
 2026-04-09 11:27:22 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-09 12:10:02 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-09 12:10:04 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v1_v2'
+2026-04-09 12:10:05 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:05 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v1_v2' already exists.
+2026-04-09 12:10:05 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v1_v2'
+2026-04-09 12:10:06 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:06 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v1_v2' already exists.
+2026-04-09 12:10:06 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_pannal_code_v1_v2'
+2026-04-09 12:10:07 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:07 | INFO     | law_agent.vectoring | Collection 'sri_lanka_pannal_code_v1_v2' already exists.
+2026-04-09 12:10:07 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v1_v2'
+2026-04-09 12:10:08 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:08 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v1_v2' already exists.
+2026-04-09 12:10:08 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v1_v2'
+2026-04-09 12:10:08 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:08 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v1_v2' already exists.
+2026-04-09 12:10:08 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v1_v2'
+2026-04-09 12:10:09 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:09 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v1_v2' already exists.
+2026-04-09 12:10:09 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-09 12:10:10 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:10 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-09 12:10:10 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v1_v2'
+2026-04-09 12:10:10 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:10 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v1_v2' already exists.
+2026-04-09 12:10:10 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v3_v4'
+2026-04-09 12:10:11 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 12:10:11 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v3_v4' already exists.
+2026-04-09 12:10:11 | INFO     | law_agent.agent.agent | LangGraph supervisor agent compiled successfully.
+2026-04-09 12:10:11 | INFO     | law_agent.__main__ | Initializing LawAI…
+2026-04-09 12:10:49 | DEBUG    | law_agent.__main__ | User input: provide me the overview of about civil law
+2026-04-09 12:10:49 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-09 12:10:52 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (411 chars)
+2026-04-09 12:10:52 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 12:10:54 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-09 12:10:54 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-09 12:10:54 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_civil_law | query='overview of civil law'
+2026-04-09 12:10:54 | INFO     | law_agent.vectoring | Searching for: overview of civil law
+2026-04-09 12:10:54 | INFO     | law_agent.vectoring | Found 5 results
+2026-04-09 12:10:54 | DEBUG    | law_agent.vectoring | Result 0 | score=0.6860 | prevention or redress of which an  action may be brought, and  includes the denial of a right, the  
+2026-04-09 12:10:54 | DEBUG    | law_agent.vectoring | Result 1 | score=0.6753 | CIVIL PROCEDURE CODE [Cap. 105 provisions of any enactment, may have from  time to time been laid do
+2026-04-09 12:10:54 | DEBUG    | law_agent.vectoring | Result 2 | score=0.6553 | Cap. 105] CIVIL PROCEDURE CODE CHAPTER 105 CIVIL PROCEDURE CODE Ordinances AN ORDINANCE TO CONSOLIDA
+2026-04-09 12:10:54 | DEBUG    | law_agent.vectoring | Result 3 | score=0.6530 | protected thereby from civil liability for loss  or damage caused by, or in the course of,  or immed
+2026-04-09 12:10:54 | DEBUG    | law_agent.vectoring | Result 4 | score=0.6525 | “ order ” means the formal expression of  any decision of a civil court which  is not a decree ; “ o
+2026-04-09 12:10:54 | DEBUG    | law_agent.vectoring | Final formatted output length: 6293 chars
+2026-04-09 12:10:54 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_civil_law — 6293 char(s) returned
+2026-04-09 12:10:54 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 12:11:06 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-09 12:11:06 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-09 12:11:06 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-09 12:11:08 | INFO     | law_agent.agent.agent | generator_node() — final response generated (0 chars)
+2026-04-09 12:11:08 | DEBUG    | law_agent.__main__ | AI response (0 chars)
+2026-04-09 12:17:24 | DEBUG    | law_agent.__main__ | User input: according to constitusion how powerfull is pressident
+2026-04-09 12:17:24 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-09 12:17:28 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (474 chars)
+2026-04-09 12:17:28 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 12:17:29 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-09 12:17:29 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-09 12:17:29 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_constitution | query='powers of the President of Sri Lanka according to the Constitution'
+2026-04-09 12:17:29 | INFO     | law_agent.vectoring | Searching for: powers of the President of Sri Lanka according to the Constitution
+2026-04-09 12:17:30 | INFO     | law_agent.vectoring | Found 5 results
+2026-04-09 12:17:30 | DEBUG    | law_agent.vectoring | Result 0 | score=0.7618 | 29  The Constitution of the Democratic Socialist Republic of Sri Lanka    (a) to make the Statement 
+2026-04-09 12:17:30 | DEBUG    | law_agent.vectoring | Result 1 | score=0.7609 | 33  The Constitution of the Democratic Socialist Republic of Sri Lanka    (4) Parliament may by reso
+2026-04-09 12:17:30 | DEBUG    | law_agent.vectoring | Result 2 | score=0.7594 | 30  The Constitution of the Democratic Socialist Republic of Sri Lanka    Constitution or written la
+2026-04-09 12:17:30 | DEBUG    | law_agent.vectoring | Result 3 | score=0.7582 | vii  The Constitution of the Democratic Socialist Republic of Sri Lanka        CHAPTER - VII   THE E
+2026-04-09 12:17:30 | DEBUG    | law_agent.vectoring | Result 4 | score=0.7496 | 31  The Constitution of the Democratic Socialist Republic of Sri Lanka    (2) The President may in t
+2026-04-09 12:17:30 | DEBUG    | law_agent.vectoring | Final formatted output length: 6372 chars
+2026-04-09 12:17:30 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_constitution — 6372 char(s) returned
+2026-04-09 12:17:30 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 12:17:41 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-09 12:17:41 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-09 12:17:41 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-09 12:17:47 | INFO     | law_agent.agent.agent | generator_node() — final response generated (3830 chars)
+2026-04-09 12:17:47 | DEBUG    | law_agent.__main__ | AI response (3830 chars)
+2026-04-09 13:41:50 | DEBUG    | law_agent.__main__ | User input: does president can interupt to suprim cout decision ???
+2026-04-09 13:41:50 | DEBUG    | law_agent.agent.agent | planner_node() — entry
+2026-04-09 13:41:53 | DEBUG    | law_agent.agent.agent | planner_node() — plan generated (653 chars)
+2026-04-09 13:41:53 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 13:41:55 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 1 tool call(s)
+2026-04-09 13:41:55 | INFO     | law_agent.agent.agent | Routing to tools (1 tool call(s) detected)
+2026-04-09 13:41:55 | INFO     | law_agent.tool.rectrive_data | Tool called: retrieve_from_constitution | query="President's power to interrupt or overturn Supreme Court decisions"
+2026-04-09 13:41:55 | INFO     | law_agent.vectoring | Searching for: President's power to interrupt or overturn Supreme Court decisions
+2026-04-09 13:41:56 | INFO     | law_agent.vectoring | Found 5 results
+2026-04-09 13:41:56 | DEBUG    | law_agent.vectoring | Result 0 | score=0.6735 | shall, on receipt by him of the Court ’s determination,    assent to the statute. Where upon such re
+2026-04-09 13:41:56 | DEBUG    | law_agent.vectoring | Result 1 | score=0.6735 | President, report to the President its opinion thereon.  121 - Inserted by the Twentieth Amendment t
+2026-04-09 13:41:56 | DEBUG    | law_agent.vectoring | Result 2 | score=0.6570 | make any such consequential order as the circumstances  of the case may require.  120 - Substituted 
+2026-04-09 13:41:56 | DEBUG    | law_agent.vectoring | Result 3 | score=0.6565 | court, the President shall cause a report to be made to him  by the Judge who tried the case and sha
+2026-04-09 13:41:56 | DEBUG    | law_agent.vectoring | Result 4 | score=0.6529 | jurisdiction under Article 130 determines –    (a) that the election of the President was void  and 
+2026-04-09 13:41:56 | DEBUG    | law_agent.vectoring | Final formatted output length: 3582 chars
+2026-04-09 13:41:56 | DEBUG    | law_agent.tool.rectrive_data | retrieve_from_constitution — 3582 char(s) returned
+2026-04-09 13:41:56 | DEBUG    | law_agent.agent.agent | retriever_node() — entry
+2026-04-09 13:42:06 | DEBUG    | law_agent.agent.agent | retriever_node() — response contains 0 tool call(s)
+2026-04-09 13:42:06 | INFO     | law_agent.agent.agent | Retrieval complete — routing to generator
+2026-04-09 13:42:06 | DEBUG    | law_agent.agent.agent | generator_node() — entry
+2026-04-09 13:42:10 | INFO     | law_agent.agent.agent | generator_node() — final response generated (3030 chars)
+2026-04-09 13:42:10 | DEBUG    | law_agent.__main__ | AI response (3030 chars)
+2026-04-09 13:47:04 | INFO     | law_agent.__main__ | KeyboardInterrupt received — exiting.
+2026-04-09 14:54:10 | INFO     | law_agent.core.llm | ChatGoogleGenerativeAI initialised (model=gemini-2.5-flash)
+2026-04-09 14:54:13 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_civil_law_v1_v2'
+2026-04-09 14:54:14 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:14 | INFO     | law_agent.vectoring | Collection 'sri_lanka_civil_law_v1_v2' already exists.
+2026-04-09 14:54:14 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_roman_law_v1_v2'
+2026-04-09 14:54:15 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:15 | INFO     | law_agent.vectoring | Collection 'sri_lanka_roman_law_v1_v2' already exists.
+2026-04-09 14:54:15 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_pannal_code_v1_v2'
+2026-04-09 14:54:15 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:15 | INFO     | law_agent.vectoring | Collection 'sri_lanka_pannal_code_v1_v2' already exists.
+2026-04-09 14:54:15 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_thesawalame_law_v1_v2'
+2026-04-09 14:54:16 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:16 | INFO     | law_agent.vectoring | Collection 'sri_lanka_thesawalame_law_v1_v2' already exists.
+2026-04-09 14:54:16 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_muslim_law_v1_v2'
+2026-04-09 14:54:17 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:17 | INFO     | law_agent.vectoring | Collection 'sri_lanka_muslim_law_v1_v2' already exists.
+2026-04-09 14:54:17 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_kandy_law_v1_v2'
+2026-04-09 14:54:18 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:18 | INFO     | law_agent.vectoring | Collection 'sri_lanka_kandy_law_v1_v2' already exists.
+2026-04-09 14:54:18 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_english_law_v2'
+2026-04-09 14:54:18 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:18 | INFO     | law_agent.vectoring | Collection 'sri_lanka_english_law_v2' already exists.
+2026-04-09 14:54:18 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_criminal_law_v1_v2'
+2026-04-09 14:54:19 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:19 | INFO     | law_agent.vectoring | Collection 'sri_lanka_criminal_law_v1_v2' already exists.
+2026-04-09 14:54:19 | INFO     | law_agent.vectoring | Initializing VectorStore for collection 'sri_lanka_constitution_v3_v4'
+2026-04-09 14:54:20 | INFO     | law_agent.vectoring | Detected embedding vector size: 3072
+2026-04-09 14:54:20 | INFO     | law_agent.vectoring | Collection 'sri_lanka_constitution_v3_v4' already exists.
