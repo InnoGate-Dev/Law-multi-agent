@@ -16,6 +16,8 @@ logger = get_logger(__name__)
 
 
 class VectorStore:
+    _vector_size_cache = None
+
     def __init__(self, collection_name: str):
         if not collection_name:
             raise ValueError("collection_name must be provided")
@@ -31,11 +33,14 @@ class VectorStore:
             google_api_key=config.GOOGLE_API_KEY,
         )
 
-        # 🔥 Detect vector size dynamically
-        sample_vector = self.embedding_model.embed_query("test")
-        self.vector_size = len(sample_vector)
-
-        logger.info("Detected embedding vector size: %d", self.vector_size)
+        # 🔥 Detect vector size dynamically (cached)
+        if VectorStore._vector_size_cache is None:
+            logger.info("Detecting vector size for collection '%s'...", collection_name)
+            sample_vector = self.embedding_model.embed_query("test")
+            VectorStore._vector_size_cache = len(sample_vector)
+            logger.info("Detected and cached embedding vector size: %d", VectorStore._vector_size_cache)
+        
+        self.vector_size = VectorStore._vector_size_cache
 
         self._ensure_collection_exists()
 

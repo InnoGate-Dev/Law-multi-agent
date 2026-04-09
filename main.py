@@ -3,7 +3,7 @@ import uuid
 
 from config import config
 from core.logger import get_logger
-from agent.agent import supervisor_agent
+from agent.graph import supervisor_agent
 from vectoring import VectorStore
 
 logger = get_logger(__name__)

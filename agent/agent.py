@@ -1,3 +1,9 @@
+import os
+import sys
+
+# Add the project root to sys.path to allow importing sibling modules like 'core', 'tool', etc.
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from langchain.agents import create_agent
 from core.llm import llm
 from tool.rectrive_data import (

@@ -16,6 +16,7 @@ from core import llm
 from core.logger import get_logger
 
 from agent.agent import planner_agent, rectrival_agent, response_agent
+from prompt import ANSWER_AGENT_PROMPT
 
 logger = get_logger(__name__)
 
@@ -33,10 +34,11 @@ def planner_node(state: AgentState):
     prompt = list(messages)
 
     # We use LLM without bound tools to avoid the planner attempting tool calls
-    plan_response = planner_agent.invoke(prompt)
-    logger.debug("planner_node() — plan generated (%d chars)", len(plan_response.content))
+    plan_response = planner_agent.invoke({"messages": prompt})
+    final_plan_msg = plan_response["messages"][-1]
+    logger.debug("planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
 
-    return {"plan": plan_response.content}
+    return {"plan": final_plan_msg.content}
 
 
 def retriever_node(state: AgentState):
@@ -45,24 +47,16 @@ def retriever_node(state: AgentState):
 
     prompt = list(messages)
 
-    response = rectrival_agent.invoke(prompt)
-    tool_calls = getattr(response, "tool_calls", [])
-    logger.debug("retriever_node() — response contains %d tool call(s)", len(tool_calls))
+    response = rectrival_agent.invoke({"messages": prompt})
+    # Since rectrival_agent is a compiled graph, its output is a state dict with history of messages
+    # We yield the new messages added by the sub-agent
+    new_messages = response["messages"][len(prompt):]
+    logger.debug("retriever_node() — response generated, returning %d new message(s)", len(new_messages))
 
-    return {"messages": [response]}
+    return {"messages": new_messages}
 
 
-def should_continue_retrieval(state: AgentState) -> Literal["tools", "generator"]:
-    messages = state.get("messages", [])
-    last_message = messages[-1]
-
-    # If there are tool calls, route to the tools node
-    if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
-        logger.info("Routing to tools (%d tool call(s) detected)", len(last_message.tool_calls))
-        return "tools"
-    # Otherwise, retrieval is complete, move to generator
-    logger.info("Retrieval complete — routing to generator")
-    return "generator"
+# Removed should_continue_retrieval since sub-agent handles tools natively
 
 
 def generator_node(state: AgentState):
@@ -73,12 +67,16 @@ def generator_node(state: AgentState):
     system_prompt = f"{ANSWER_AGENT_PROMPT}\n\n<EXECUTION_PLAN>\n{plan}\n</EXECUTION_PLAN>"
     prompt = [SystemMessage(content=system_prompt)] + list(messages)
 
-    final_response = llm.invoke(prompt)
+    # invoke using response_agent instead of llm directly
+    # since response_agent is also built with create_agent, it returns a dict
+    final_response_state = response_agent.invoke({"messages": prompt})
+    final_response_msg = final_response_state["messages"][-1]
+    
     print("Final responce ======>")
-    print(final_response)
-    logger.info("generator_node() — final response generated (%d chars)", len(final_response.content))
+    print(final_response_msg)
+    logger.info("generator_node() — final response generated (%d chars)", len(final_response_msg.content))
 
-    return {"messages": [final_response]}
+    return {"messages": [final_response_msg]}
 
 
 # Build the LangGraph
@@ -91,7 +89,8 @@ workflow.add_node("generator", generator_node)
 # Connect the nodes
 workflow.add_edge(START, "planner")
 workflow.add_edge("planner", "retriever")
-workflow.add_conditional_edges("retriever", should_continue_retrieval)
+# Direct edge from retriever to generator as tools are evaluated inside the retriever sub-agent
+workflow.add_edge("retriever", "generator")
 workflow.add_edge("generator", END)
 
 # Compile the graph
