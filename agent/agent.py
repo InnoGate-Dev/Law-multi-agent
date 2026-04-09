@@ -13,7 +13,6 @@ from tool.rectrive_data import (
     retrieve_from_thesawalamai_law,
     retrieve_from_muslim_law,
     retrieve_from_kandyan_law,
-    retrieve_from_english_law,
     retrieve_from_criminal_law,
     retrieve_from_constitution
 )
@@ -32,7 +31,6 @@ tools = [
     retrieve_from_thesawalamai_law,
     retrieve_from_muslim_law,
     retrieve_from_kandyan_law,
-    retrieve_from_english_law,
     retrieve_from_criminal_law,
     retrieve_from_constitution
 ]

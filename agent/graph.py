@@ -64,15 +64,17 @@ def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
     messages = state.get("messages", [])
     prompt =  list(messages)
+    
+    logger.debug("generator_node() — sending %d messages to response_agent", len(prompt))
+    for i, m in enumerate(prompt):
+        logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
     # invoke using response_agent instead of llm directly
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
     final_response_msg = final_response_state["messages"][-1]
     
-    print("Final responce ======>")
-    print(final_response_msg)
-    logger.info("generator_node() — final response generated (%d chars)", len(final_response_msg.content))
+    logger.info("generator_node() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
 
     return {"messages": [final_response_msg]}
 
