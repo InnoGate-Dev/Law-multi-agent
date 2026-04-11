@@ -56,10 +56,6 @@ def retriever_node(state: AgentState):
 
     return {"messages": new_messages}
 
-
-# Removed should_continue_retrieval since sub-agent handles tools natively
-
-
 def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
     messages = state.get("messages", [])
@@ -131,5 +127,6 @@ def buildreasonorGraph():
     proworkflow.add_edge("generator", END)
 
     return proworkflow.compile(checkpointer=MemorySaver())
-    
-    
+# Instantiate the agents
+std_agent = buildStanderdGraph()
+pro_agent = buildreasonorGraph()

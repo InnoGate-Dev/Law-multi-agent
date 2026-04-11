@@ -9,7 +9,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from config import config
 from core.logger import get_logger
-from agent.graph import supervisor_agent
+from agent.graph import std_agent, pro_agent
 from vectoring import VectorStore
 
 logger = get_logger(__name__)
@@ -43,18 +43,38 @@ def Documnet_vectoring(pdf_path: str, collection_name: str):
     vector_store.index_documents(chunks, collection_name)
     logger.info("Document vectoring complete for '%s'", pdf_path)
 
-@app.post("/api/chat")
+@app.post("/api/stdchat")
 async def chat_setup(request: ChatRequest):
     logger.info("Received chat request for session: %s", request.session_id)
     pending_chats[request.session_id] = request.model_dump()
     return {"status": "success", "session_id": request.session_id}
 
+@app.post("/api/reasonorchat")
+async def chat_setup_reasonor(request: ChatRequest):
+    logger.info("Received reasoner chat request for session: %s", request.session_id)
+    chat_data = request.model_dump()
+    chat_data["reasoning"] = True  # Force reasoning for this endpoint
+    pending_chats[request.session_id] = chat_data
+    return {"status": "success", "session_id": request.session_id}
+
 @app.get("/api/chat/{session_id}/stream")
-async def chat_stream(session_id: str):
+async def chat_stream_default(session_id: str):
+    """Fallback unified stream endpoint."""
+    return await handle_chat_stream(session_id)
+
+@app.get("/api/chat/std/{session_id}/stream")
+async def chat_stream_std(session_id: str):
+    """Explicit standard stream endpoint."""
+    return await handle_chat_stream(session_id, force_reasoning=False)
+
+@app.get("/api/chat/pro/{session_id}/stream")
+async def chat_stream_pro(session_id: str):
+    """Explicit pro/reasoner stream endpoint."""
+    return await handle_chat_stream(session_id, force_reasoning=True)
+
+async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = None):
     if session_id not in pending_chats:
         logger.warning("Session %s not found in pending_chats", session_id)
-        # We don't raise 404 here because it's an SSE stream, 
-        # but we could return an error message in the stream.
         async def error_gen():
             yield {"data": json.dumps({"type": "error", "content": "Session not found"})}
         return EventSourceResponse(error_gen())
@@ -62,6 +82,12 @@ async def chat_stream(session_id: str):
     chat_data = pending_chats.pop(session_id)
     message = chat_data["message"]
     history = chat_data["history"]
+    
+    # Use forced value if provided, otherwise fallback to data from setup
+    use_reasoning = force_reasoning if force_reasoning is not None else chat_data.get("reasoning", False)
+    
+    selected_agent = pro_agent if use_reasoning else std_agent
+    logger.info("Using %s workflow for session %s (streaming)", "pro" if use_reasoning else "standard", session_id)
     
     async def event_generator():
         thread_id = session_id
@@ -79,7 +105,7 @@ async def chat_stream(session_id: str):
             logger.info("Starting stream for session %s", session_id)
             
             # Using astream with stream_mode="updates" allows us to see node transitions
-            async for event in supervisor_agent.astream(
+            async for event in selected_agent.astream(
                 {"messages": messages},
                 stream_mode="updates",
                 config=thread_config
@@ -100,9 +126,6 @@ async def chat_stream(session_id: str):
                             })
                         }
                     
-                    # If this is the generator node, we might want to stream the content
-                    # Note: currently the nodes themselves are synchronous, so they return full content.
-                    # In a fully streaming setup, nodes would yield tokens.
                     if node_name == "generator" and "messages" in updates:
                         last_msg = updates["messages"][-1]
                         content = getattr(last_msg, "content", "")
@@ -114,7 +137,6 @@ async def chat_stream(session_id: str):
                                 })
                             }
 
-            # Explicitly signal completion to help frontend state management
             yield {
                 "data": json.dumps({"type": "done"})
             }

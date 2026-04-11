@@ -18,7 +18,7 @@ from tool.rectrive_data import (
 )
 
 from core.logger import get_logger
-from .core import deepseek_llm,deepseek_reasonor
+from core.llm import deepseek_llm, deepseek_reasonor
 
 from prompt import PLANNER_AGENT_PROMPT, RETRIEVAL_AGENT_PROMPT, ANSWER_AGENT_PROMPT
 
