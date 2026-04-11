@@ -31,6 +31,17 @@ from config.config import (
     THESAWALAME_COLLECTION_NAME,
     VECTOR_SIZE,
     DEEPSEEK_API_KEY,
+    # Plan-tier token limits
+    MAX_FREE_INPUT_TOKEN,
+    MAX_FREE_OUTPUT_TOKEN,
+    MAX_PRO_INPUT_TOKEN,
+    MAX_PRO_OUTPUT_TOKEN,
+    MAX_REASONING_DEPTH,
+    MAX_REASONING_INPUT_TOKEN,
+    MAX_REASONING_OUTPUT_TOKEN,
+    # Plan-tier feature flags
+    STD_ALLOW_REASONING,
+    PRO_ALLOW_REASONING,
 )
 
 __all__ = [
@@ -64,4 +75,15 @@ __all__ = [
     "MODEL_NAME",
     "GOOGLE_API_KEY",
     "DEEPSEEK_API_KEY",
+    # Plan-tier token limits
+    "MAX_FREE_INPUT_TOKEN",
+    "MAX_FREE_OUTPUT_TOKEN",
+    "MAX_PRO_INPUT_TOKEN",
+    "MAX_PRO_OUTPUT_TOKEN",
+    "MAX_REASONING_DEPTH",
+    "MAX_REASONING_INPUT_TOKEN",
+    "MAX_REASONING_OUTPUT_TOKEN",
+    # Plan-tier feature flags
+    "STD_ALLOW_REASONING",
+    "PRO_ALLOW_REASONING",
 ]

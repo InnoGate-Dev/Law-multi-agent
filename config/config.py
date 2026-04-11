@@ -115,12 +115,22 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 
-MAX_FREE_INPUT_TOKEN=os.getenv("MAX_FREE_INPUT_TOKEN")
-MAX_PRO_INPUT_TOKEN=os.getenv("MAX_PRO_INPUT_TOKEN")
+# ── Plan-tier token limits ────────────────────────────────────────────────────
+# Standard (free) plan
+MAX_FREE_INPUT_TOKEN = int(os.getenv("MAX_FREE_INPUT_TOKEN", 300))
+MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 650))
 
-MAX_FREE_OUTPUT_TOKEN=os.getenv("MAX_FREE_OUTPUT_TOKEN")
-MAX_PRO_OUTPUT_TOKEN=os.getenv("MAX_PRO_OUTPUT_TOKEN")
+# Pro plan
+MAX_PRO_INPUT_TOKEN = int(os.getenv("MAX_PRO_INPUT_TOKEN", 1200))
+MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 1800))
 
-MAX_REASONING_DEPTH= os.getenv("MAX_REASONING_DEPTH")      
-MAX_REASONING_INPUT_TOKEN= os.getenv("MAX_REASONING_INPUT_TOKEN")
-MAX_REASONING_OUTPUT_TOKEN= os.getenv("MAX_REASONING_OUTPUT_TOKEN")
+# Reasoning workflow (pro-only)
+MAX_REASONING_DEPTH = int(os.getenv("MAX_REASONING_DEPTH", 3))
+MAX_REASONING_INPUT_TOKEN = int(os.getenv("MAX_REASONING_INPUT_TOKEN", 1200))
+MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 1500))
+
+# ── Plan-tier feature flags ───────────────────────────────────────────────────
+# Standard plan: reasoning workflow is NOT available
+STD_ALLOW_REASONING = False
+# Pro plan: reasoning workflow IS available
+PRO_ALLOW_REASONING = True

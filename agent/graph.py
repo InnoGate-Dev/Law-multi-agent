@@ -15,7 +15,10 @@ from langgraph.checkpoint.memory import MemorySaver
 from core import llm
 from core.logger import get_logger
 
-from agent.agent import planner_agent, rectrival_agent, response_agent, response_agent_reasonor
+from agent.agent import (
+    planner_agent, rectrival_agent, response_agent,
+    pro_planner_agent, pro_rectrival_agent, response_agent_reasonor,
+)
 from prompt import ANSWER_AGENT_PROMPT
 
 logger = get_logger(__name__)
@@ -115,10 +118,35 @@ def buildStanderdGraph():
     # supervisor_agent = workflow.compile(checkpointer=memory)
     return stdworkflow.compile(checkpointer=MemorySaver())
 
+def _pro_planner_node(state: AgentState):
+    """Pro-plan planner node — uses deepseek_pro_llm (higher token ceiling)."""
+    logger.debug("_pro_planner_node() — entry")
+    messages = state.get("messages", [])
+    prompt = list(messages)
+    plan_response = pro_planner_agent.invoke({"messages": prompt})
+    final_plan_msg = plan_response["messages"][-1]
+    logger.debug("_pro_planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
+    return {"plan": final_plan_msg.content}
+
+
+def _pro_retriever_node(state: AgentState):
+    """Pro-plan retriever node — uses deepseek_pro_llm (higher token ceiling)."""
+    logger.debug("_pro_retriever_node() — entry")
+    messages = state.get("messages", [])
+    prompt = list(messages)
+    response = pro_rectrival_agent.invoke({"messages": prompt})
+    new_messages = response["messages"][len(prompt):]
+    logger.debug("_pro_retriever_node() — response generated, returning %d new message(s)", len(new_messages))
+    return {"messages": new_messages}
+
+
 def buildreasonorGraph():
+    """Pro-plan workflow: all nodes run with pro-tier token limits.
+    Only the generator uses deepseek-reasoner; planner & retriever use
+    deepseek-pro-chat so they also respect the higher token ceiling."""
     proworkflow = StateGraph(AgentState)
-    proworkflow.add_node("planner", planner_node)
-    proworkflow.add_node("retriever", retriever_node)
+    proworkflow.add_node("planner", _pro_planner_node)
+    proworkflow.add_node("retriever", _pro_retriever_node)
     proworkflow.add_node("generator", generator_node_reasonor)
 
     proworkflow.add_edge(START, "planner")

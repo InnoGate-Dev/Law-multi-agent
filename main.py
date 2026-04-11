@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
 from config import config
+from config import STD_ALLOW_REASONING, PRO_ALLOW_REASONING
 from core.logger import get_logger
 from agent.graph import std_agent, pro_agent
 from vectoring import VectorStore
@@ -45,13 +46,25 @@ def Documnet_vectoring(pdf_path: str, collection_name: str):
 
 @app.post("/api/stdchat")
 async def chat_setup(request: ChatRequest):
-    logger.info("Received chat request for session: %s", request.session_id)
+    logger.info("Received std chat request for session: %s", request.session_id)
+    # Reasoning is a pro-only feature — reject if a std client tries to enable it
+    if request.reasoning and not STD_ALLOW_REASONING:
+        raise HTTPException(
+            status_code=403,
+            detail="Reasoning workflow is only available on the Pro plan."
+        )
     pending_chats[request.session_id] = request.model_dump()
     return {"status": "success", "session_id": request.session_id}
 
 @app.post("/api/reasonorchat")
 async def chat_setup_reasonor(request: ChatRequest):
-    logger.info("Received reasoner chat request for session: %s", request.session_id)
+    logger.info("Received pro/reasoner chat request for session: %s", request.session_id)
+    # PRO_ALLOW_REASONING is always True but kept explicit for clarity and future configurability
+    if not PRO_ALLOW_REASONING:
+        raise HTTPException(
+            status_code=403,
+            detail="Reasoning workflow is currently disabled."
+        )
     chat_data = request.model_dump()
     chat_data["reasoning"] = True  # Force reasoning for this endpoint
     pending_chats[request.session_id] = chat_data
