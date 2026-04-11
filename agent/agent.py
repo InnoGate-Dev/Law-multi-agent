@@ -5,7 +5,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from langchain.agents import create_agent
-from core.llm import llm
+from core.llm import google_llm
 from tool.rectrive_data import (
     retrieve_from_civil_law,
     retrieve_from_roman_dutch_law,
@@ -18,7 +18,7 @@ from tool.rectrive_data import (
 )
 
 from core.logger import get_logger
-
+from .core import deepseek_llm,deepseek_reasonor
 
 from prompt import PLANNER_AGENT_PROMPT, RETRIEVAL_AGENT_PROMPT, ANSWER_AGENT_PROMPT
 
@@ -35,8 +35,10 @@ tools = [
     retrieve_from_constitution
 ]
 
-planner_agent = create_agent(llm, system_prompt=PLANNER_AGENT_PROMPT)
-rectrival_agent = create_agent(llm, tools=tools, system_prompt=RETRIEVAL_AGENT_PROMPT)
-response_agent = create_agent(llm, system_prompt=ANSWER_AGENT_PROMPT)
+planner_agent = create_agent(deepseek_llm, system_prompt=PLANNER_AGENT_PROMPT)
+rectrival_agent = create_agent(deepseek_llm, tools=tools, system_prompt=RETRIEVAL_AGENT_PROMPT)
+response_agent = create_agent(deepseek_llm, system_prompt=ANSWER_AGENT_PROMPT)
+
+response_agent_reasonor = create_agent(deepseek_reasonor, system_prompt=ANSWER_AGENT_PROMPT)
 
 logger.info("Agents initated successfully.")

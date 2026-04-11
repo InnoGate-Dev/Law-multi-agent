@@ -30,6 +30,7 @@ from config.config import (
     THESAWALAMAI_LAW_PDF_PATH,
     THESAWALAME_COLLECTION_NAME,
     VECTOR_SIZE,
+    DEEPSEEK_API_KEY,
 )
 
 __all__ = [
@@ -62,4 +63,5 @@ __all__ = [
     # Model Configuration
     "MODEL_NAME",
     "GOOGLE_API_KEY",
+    "DEEPSEEK_API_KEY",
 ]

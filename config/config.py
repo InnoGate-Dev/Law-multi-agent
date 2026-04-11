@@ -1,6 +1,9 @@
 import os
-
+import sys
 from dotenv import load_dotenv
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 
 load_dotenv()
 
@@ -110,3 +113,4 @@ if (
 MODEL_NAME = os.getenv("MODEL_NAME")
 
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")

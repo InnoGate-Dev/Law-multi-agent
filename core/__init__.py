@@ -1,6 +1,7 @@
-from .llm import llm 
+from .llm import deepseek_llm, deepseek_reasonor
 
 __all__ = [
-    "llm"
+    "deepseek_llm",
+    "deepseek_reasonor"
 ]
 

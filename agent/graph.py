@@ -15,7 +15,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from core import llm
 from core.logger import get_logger
 
-from agent.agent import planner_agent, rectrival_agent, response_agent
+from agent.agent import planner_agent, rectrival_agent, response_agent, response_agent_reasonor
 from prompt import ANSWER_AGENT_PROMPT
 
 logger = get_logger(__name__)
@@ -79,20 +79,57 @@ def generator_node(state: AgentState):
     return {"messages": [final_response_msg]}
 
 
-# Build the LangGraph
-workflow = StateGraph(AgentState)
+def generator_node_reasonor(state: AgentState):
+    logger.debug("generator_node_reasonor() — entry")
+    messages = state.get("messages", [])
+    prompt =  list(messages)
+    
+    logger.debug("generator_node_reasonor() — sending %d messages to response_agent", len(prompt))
+    for i, m in enumerate(prompt):
+        logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
-workflow.add_node("planner", planner_node)
-workflow.add_node("retriever", retriever_node)
-workflow.add_node("generator", generator_node)
+    # invoke using response_agent instead of llm directly
+    # since response_agent is also built with create_agent, it returns a dict
+    final_response_state = response_agent_reasonor.invoke({"messages": prompt})
+    final_response_msg = final_response_state["messages"][-1]
+    
+    logger.info("generator_node_reasonor() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
 
-# Connect the nodes
-workflow.add_edge(START, "planner")
-workflow.add_edge("planner", "retriever")
-# Direct edge from retriever to generator as tools are evaluated inside the retriever sub-agent
-workflow.add_edge("retriever", "generator")
-workflow.add_edge("generator", END)
+    return {"messages": [final_response_msg]}
+    
 
-# Compile the graph
-memory = MemorySaver()
-supervisor_agent = workflow.compile(checkpointer=memory)
+
+def buildStanderdGraph():
+    # Build the LangGraph
+    stdworkflow = StateGraph(AgentState)
+
+    stdworkflow.add_node("planner", planner_node)
+    stdworkflow.add_node("retriever", retriever_node)
+    stdworkflow.add_node("generator", generator_node)
+
+    # Connect the nodes
+    stdworkflow.add_edge(START, "planner")
+    stdworkflow.add_edge("planner", "retriever")
+    # Direct edge from retriever to generator as tools are evaluated inside the retriever sub-agent
+    stdworkflow.add_edge("retriever", "generator")
+    stdworkflow.add_edge("generator", END)
+
+    # Compile the graph
+    # memory = MemorySaver()
+    # supervisor_agent = workflow.compile(checkpointer=memory)
+    return stdworkflow.compile(checkpointer=MemorySaver())
+
+def buildreasonorGraph():
+    proworkflow = StateGraph(AgentState)
+    proworkflow.add_node("planner", planner_node)
+    proworkflow.add_node("retriever", retriever_node)
+    proworkflow.add_node("generator", generator_node_reasonor)
+
+    proworkflow.add_edge(START, "planner")
+    proworkflow.add_edge("planner", "retriever")
+    proworkflow.add_edge("retriever", "generator")
+    proworkflow.add_edge("generator", END)
+
+    return proworkflow.compile(checkpointer=MemorySaver())
+    
+    
