@@ -31,6 +31,7 @@ from config.config import (
     THESAWALAME_COLLECTION_NAME,
     VECTOR_SIZE,
     DEEPSEEK_API_KEY,
+    AGENT_JWT_SECRET,
     # Plan-tier token limits
     MAX_FREE_INPUT_TOKEN,
     MAX_FREE_OUTPUT_TOKEN,
@@ -75,6 +76,7 @@ __all__ = [
     "MODEL_NAME",
     "GOOGLE_API_KEY",
     "DEEPSEEK_API_KEY",
+    "AGENT_JWT_SECRET",
     # Plan-tier token limits
     "MAX_FREE_INPUT_TOKEN",
     "MAX_FREE_OUTPUT_TOKEN",

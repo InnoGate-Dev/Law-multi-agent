@@ -10,6 +10,7 @@ from sse_starlette.sse import EventSourceResponse
 from config import config
 from config import STD_ALLOW_REASONING, PRO_ALLOW_REASONING
 from core.logger import get_logger
+from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
 from agent.graph import std_agent, pro_agent
 from vectoring import VectorStore
 
@@ -45,30 +46,62 @@ def Documnet_vectoring(pdf_path: str, collection_name: str):
     logger.info("Document vectoring complete for '%s'", pdf_path)
 
 @app.post("/api/stdchat")
-async def chat_setup(request: ChatRequest):
-    logger.info("Received std chat request for session: %s", request.session_id)
-    # Reasoning is a pro-only feature — reject if a std client tries to enable it
-    if request.reasoning and not STD_ALLOW_REASONING:
-        raise HTTPException(
-            status_code=403,
-            detail="Reasoning workflow is only available on the Pro plan."
-        )
-    pending_chats[request.session_id] = request.model_dump()
-    return {"status": "success", "session_id": request.session_id}
+async def chat_setup(request: Request, body: ChatRequest):
+    """
+    Standard (free / all tiers) chat setup.
+    Validates the Agent JWT; reasoning is blocked for non-pro callers.
+    """
+    # ── JWT authentication ──────────────────────────────────────────────────
+    payload = verify_agent_token(request)
+    logger.info(
+        "Std chat request — user=%s plan=%s session=%s",
+        payload.get("userId"), payload.get("subscriptionType"), body.session_id
+    )
+
+    # Reasoning is a pro-only feature — reject if standard tier tries to enable it
+    if body.reasoning and not STD_ALLOW_REASONING:
+        # Allow if caller is actually on a pro plan (they may call std endpoint)
+        sub_type = payload.get("subscriptionType", "free")
+        if sub_type not in ("pro-individual", "pro-team"):
+            raise HTTPException(
+                status_code=403,
+                detail="Reasoning workflow is only available on the Pro plan."
+            )
+
+    chat_data = body.model_dump()
+    chat_data["token_limits"] = get_token_limits(payload)
+    pending_chats[body.session_id] = chat_data
+    return {"status": "success", "session_id": body.session_id}
+
 
 @app.post("/api/reasonorchat")
-async def chat_setup_reasonor(request: ChatRequest):
-    logger.info("Received pro/reasoner chat request for session: %s", request.session_id)
-    # PRO_ALLOW_REASONING is always True but kept explicit for clarity and future configurability
+async def chat_setup_reasonor(request: Request, body: ChatRequest):
+    """
+    Pro-only reasoning chat setup.
+    Validates the Agent JWT and enforces pro-tier subscription.
+    """
+    # ── JWT authentication + pro gate ──────────────────────────────────────
+    payload = verify_agent_token(request)
+    require_pro(payload)  # raises 403 for free tier
+
+    logger.info(
+        "Pro/reasoner chat request — user=%s plan=%s session=%s",
+        payload.get("userId"), payload.get("subscriptionType"), body.session_id
+    )
+
+    # PRO_ALLOW_REASONING is always True but kept explicit for clarity
     if not PRO_ALLOW_REASONING:
         raise HTTPException(
             status_code=403,
             detail="Reasoning workflow is currently disabled."
         )
-    chat_data = request.model_dump()
-    chat_data["reasoning"] = True  # Force reasoning for this endpoint
-    pending_chats[request.session_id] = chat_data
-    return {"status": "success", "session_id": request.session_id}
+
+    chat_data = body.model_dump()
+    chat_data["reasoning"] = True          # Force reasoning for this endpoint
+    chat_data["token_limits"] = get_token_limits(payload)
+    pending_chats[body.session_id] = chat_data
+    return {"status": "success", "session_id": body.session_id}
+
 
 @app.get("/api/chat/{session_id}/stream")
 async def chat_stream_default(session_id: str):

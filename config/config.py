@@ -115,6 +115,9 @@ MODEL_NAME = os.getenv("MODEL_NAME")
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 
+# Agent JWT secret — shared with the Next.js frontend via AGENT_JWT_SECRET env var
+AGENT_JWT_SECRET = os.getenv("AGENT_JWT_SECRET", "")
+
 # ── Plan-tier token limits ────────────────────────────────────────────────────
 # Standard (free) plan
 MAX_FREE_INPUT_TOKEN = int(os.getenv("MAX_FREE_INPUT_TOKEN", 300))
