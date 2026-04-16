@@ -38,8 +38,9 @@ def planner_node(state: AgentState):
 
     # We use LLM without bound tools to avoid the planner attempting tool calls
     plan_response = planner_agent.invoke({"messages": prompt})
+    print("Plan response ==> ", plan_response)
     final_plan_msg = plan_response["messages"][-1]
-    
+    print("Final plane ===>", final_plan_msg)
     logger.debug("planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
 
     return {"plan": final_plan_msg.content}
@@ -52,6 +53,8 @@ def retriever_node(state: AgentState):
     prompt = list(messages)
 
     response = rectrival_agent.invoke({"messages": prompt})
+    print("data rectrived ===>")
+    print(response) 
     # Since rectrival_agent is a compiled graph, its output is a state dict with history of messages
     # We yield the new messages added by the sub-agent
     new_messages = response["messages"][len(prompt):]
@@ -72,7 +75,7 @@ def generator_node(state: AgentState):
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
     final_response_msg = final_response_state["messages"][-1]
-    
+    print(final_response_msg)
     logger.info("generator_node() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
 
     return {"messages": [final_response_msg]}
