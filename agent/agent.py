@@ -17,7 +17,7 @@ from tool.rectrive_data import (
 )
 
 from core.logger import get_logger
-from core.llm import deepseek_llm, deepseek_pro_llm, deepseek_reasonor
+from core.llm import deepseek_llm, deepseek_pro_llm, deepseek_reasonor,deepseek_llm_for_rectrival
 
 from prompt import PLANNER_AGENT_PROMPT, RETRIEVAL_AGENT_PROMPT, ANSWER_AGENT_PROMPT
 
@@ -36,7 +36,7 @@ tools = [
 
 # ── Standard plan agents (deepseek-chat, free-tier token limits) ──────────────
 planner_agent = create_agent(deepseek_llm, system_prompt=PLANNER_AGENT_PROMPT)
-rectrival_agent = create_agent(deepseek_llm, tools=tools, system_prompt=RETRIEVAL_AGENT_PROMPT)
+rectrival_agent = create_agent(deepseek_llm_for_rectrival, tools=tools, system_prompt=RETRIEVAL_AGENT_PROMPT)
 response_agent = create_agent(deepseek_llm, system_prompt=ANSWER_AGENT_PROMPT)
 
 # ── Pro plan agents (deepseek-chat, pro-tier token limits) ────────────────────

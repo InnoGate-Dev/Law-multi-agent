@@ -32,6 +32,14 @@ deepseek_llm = ChatDeepSeek(
     api_key=DEEPSEEK_API_KEY,
 )
 
+deepseek_llm_for_rectrival = ChatDeepSeek(
+    model="deepseek-chat",
+    temperature=0,
+    timeout=None,
+    max_retries=2,
+    api_key=DEEPSEEK_API_KEY,
+)
+
 # ── Pro plan LLM (standard model, higher limits) ─────────────────────────────
 # Uses the pro-tier output token ceiling (MAX_PRO_OUTPUT_TOKEN).
 deepseek_pro_llm = ChatDeepSeek(
