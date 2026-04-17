@@ -70,6 +70,21 @@ async def chat_setup(request: Request, body: ChatRequest):
 
     chat_data = body.model_dump()
     chat_data["token_limits"] = get_token_limits(payload)
+
+    # ── Input length guard ───────────────────────────────────────────────────
+    # ~4 chars per token heuristic; mirrors the frontend counter
+    estimated_input_tokens = len(body.message) // 4 + 1
+    max_input = chat_data["token_limits"]["max_input_tokens"]
+    if estimated_input_tokens > max_input:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Message too long. Your plan allows up to {max_input} input tokens "
+                f"(~{max_input * 4} characters). "
+                f"Estimated: {estimated_input_tokens} tokens."
+            )
+        )
+
     pending_chats[body.session_id] = chat_data
     return {"status": "success", "session_id": body.session_id}
 
@@ -99,6 +114,20 @@ async def chat_setup_reasonor(request: Request, body: ChatRequest):
     chat_data = body.model_dump()
     chat_data["reasoning"] = True          # Force reasoning for this endpoint
     chat_data["token_limits"] = get_token_limits(payload)
+
+    # ── Input length guard ───────────────────────────────────────────────────
+    estimated_input_tokens = len(body.message) // 4 + 1
+    max_input = chat_data["token_limits"]["max_input_tokens"]
+    if estimated_input_tokens > max_input:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Message too long. Your plan allows up to {max_input} input tokens "
+                f"(~{max_input * 4} characters). "
+                f"Estimated: {estimated_input_tokens} tokens."
+            )
+        )
+
     pending_chats[body.session_id] = chat_data
     return {"status": "success", "session_id": body.session_id}
 
