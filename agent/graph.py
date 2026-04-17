@@ -17,7 +17,7 @@ from core.logger import get_logger
 
 from agent.agent import (
     planner_agent, rectrival_agent, response_agent,
-    pro_planner_agent, pro_rectrival_agent, response_agent_reasonor,
+    pro_planner_agent, pro_rectrival_agent, pro_response_agent, response_agent_reasonor,
 )
 from prompt import ANSWER_AGENT_PROMPT
 
@@ -82,21 +82,39 @@ def generator_node(state: AgentState):
 
 
 def generator_node_reasonor(state: AgentState):
+    """Pro-plan generator with reasoning (deepseek-reasoner). Used only when
+    the user explicitly enables the reasoning toggle — pro-only feature."""
     logger.debug("generator_node_reasonor() — entry")
     messages = state.get("messages", [])
     prompt =  list(messages)
     
-    logger.debug("generator_node_reasonor() — sending %d messages to response_agent", len(prompt))
+    logger.debug("generator_node_reasonor() — sending %d messages to response_agent_reasonor", len(prompt))
     for i, m in enumerate(prompt):
         logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
-    # invoke using response_agent instead of llm directly
-    # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent_reasonor.invoke({"messages": prompt})
     final_response_msg = final_response_state["messages"][-1]
     
     logger.info("generator_node_reasonor() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
 
+    return {"messages": [final_response_msg]}
+
+
+def generator_node_pro(state: AgentState):
+    """Pro-plan generator without reasoning (deepseek_pro_llm). Used for pro
+    users when the reasoning toggle is OFF — higher token ceiling, same chat model."""
+    logger.debug("generator_node_pro() — entry")
+    messages = state.get("messages", [])
+    prompt = list(messages)
+
+    logger.debug("generator_node_pro() — sending %d messages to pro_response_agent", len(prompt))
+    for i, m in enumerate(prompt):
+        logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
+
+    final_response_state = pro_response_agent.invoke({"messages": prompt})
+    final_response_msg = final_response_state["messages"][-1]
+
+    logger.info("generator_node_pro() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
     return {"messages": [final_response_msg]}
     
 
@@ -143,21 +161,39 @@ def _pro_retriever_node(state: AgentState):
     return {"messages": new_messages}
 
 
-def buildreasonorGraph():
-    """Pro-plan workflow: all nodes run with pro-tier token limits.
-    Only the generator uses deepseek-reasoner; planner & retriever use
-    deepseek-pro-chat so they also respect the higher token ceiling."""
+def buildProGraph():
+    """Pro-plan workflow (reasoning OFF): all nodes use pro-tier token limits
+    but keep the standard deepseek-chat model — faster and cheaper than the reasoner."""
     proworkflow = StateGraph(AgentState)
-    proworkflow.add_node("planner", _pro_planner_node)
+    proworkflow.add_node("planner",   _pro_planner_node)
     proworkflow.add_node("retriever", _pro_retriever_node)
-    proworkflow.add_node("generator", generator_node_reasonor)
+    proworkflow.add_node("generator", generator_node_pro)
 
     proworkflow.add_edge(START, "planner")
-    proworkflow.add_edge("planner", "retriever")
+    proworkflow.add_edge("planner",   "retriever")
     proworkflow.add_edge("retriever", "generator")
     proworkflow.add_edge("generator", END)
 
     return proworkflow.compile(checkpointer=MemorySaver())
-# Instantiate the agents
-std_agent = buildStanderdGraph()
-pro_agent = buildreasonorGraph()
+
+
+def buildReasonerGraph():
+    """Pro-plan workflow with reasoning ON: the generator uses deepseek-reasoner.
+    Only activated when the user explicitly enables the reasoning toggle."""
+    proworkflow = StateGraph(AgentState)
+    proworkflow.add_node("planner",   _pro_planner_node)
+    proworkflow.add_node("retriever", _pro_retriever_node)
+    proworkflow.add_node("generator", generator_node_reasonor)
+
+    proworkflow.add_edge(START, "planner")
+    proworkflow.add_edge("planner",   "retriever")
+    proworkflow.add_edge("retriever", "generator")
+    proworkflow.add_edge("generator", END)
+
+    return proworkflow.compile(checkpointer=MemorySaver())
+
+
+# Instantiate the three graphs
+std_agent         = buildStanderdGraph()   # Free / standard plan
+pro_agent         = buildProGraph()         # Pro plan, reasoning OFF
+pro_reasoner_agent = buildReasonerGraph()   # Pro plan, reasoning ON

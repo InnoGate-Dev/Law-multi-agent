@@ -91,3 +91,13 @@ def retrieve_from_constitution(query: str):
     results = store.search(query)
     logger.debug("retrieve_from_constitution — %d char(s) returned", len(results))
     return results
+
+
+@tool
+def retrieve_from_evidence_law(query: str):
+    """Retrieve information from the Sri Lanka Evidence Ordinance based on the query."""
+    logger.info("Tool called: retrieve_from_evidence_law | query=%r", query)
+    store = get_vector_store(config.EVIDENCE_COLLECTION_NAME)
+    results = store.search(query)
+    logger.debug("retrieve_from_evidence_law — %d char(s) returned", len(results))
+    return results

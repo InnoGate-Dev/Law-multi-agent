@@ -18,6 +18,7 @@ CRIMINAL_COLLECTION_NAME = os.getenv("CRIMINAL_COLLECTION_NAME", "sri_lanka_crim
 CIVIL_COLLECTION_NAME = os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law_v1")
 ROMAN_COLLECTION_NAME = os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law_v1")
 PENAL_CODE_COLLECTION_NAME = os.getenv("PENAL_CODE_COLLECTION_NAME", "sri_lanka_pannal_code_v1")
+EVIDENCE_COLLECTION_NAME = os.getenv("EVIDANCE_COLLECTION", "sri_lanka_evidence_law_v1")
 VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 3072))
 
 # Embedding Configuration
@@ -93,6 +94,14 @@ if (
     and os.path.exists(os.path.join("data", PENAL_CODE_PDF_PATH))
 ):
     PENAL_CODE_PDF_PATH = os.path.join("data", PENAL_CODE_PDF_PATH)
+
+EVIDENCE_PDF_PATH = os.getenv("EVIDANCE_PDF_PATH")
+if (
+    EVIDENCE_PDF_PATH
+    and not os.path.exists(EVIDENCE_PDF_PATH)
+    and os.path.exists(os.path.join("data", EVIDENCE_PDF_PATH))
+):
+    EVIDENCE_PDF_PATH = os.path.join("data", EVIDENCE_PDF_PATH)
 
 MODEL_NAME = os.getenv("MODEL_NAME")
 

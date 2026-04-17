@@ -11,7 +11,7 @@ from config import config
 from config import STD_ALLOW_REASONING, PRO_ALLOW_REASONING
 from core.logger import get_logger
 from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
-from agent.graph import std_agent, pro_agent
+from agent.graph import std_agent, pro_agent, pro_reasoner_agent
 from tool.rectrive_data import get_vector_store
 
 logger = get_logger(__name__)
@@ -46,6 +46,7 @@ async def prewarm_vector_stores():
         config.KANDY_COLLECTION_NAME,
         config.CRIMINAL_COLLECTION_NAME,
         config.CONSTITUTION_COLLECTION_NAME,
+        config.EVIDENCE_COLLECTION_NAME,
     ]
     logger.info("Pre-warming %d vector store collection(s)...", len(collections))
     for name in collections:
@@ -92,6 +93,8 @@ async def chat_setup(request: Request, body: ChatRequest):
 
     chat_data = body.model_dump()
     chat_data["token_limits"] = get_token_limits(payload)
+    # Store subscription type so the stream handler can pick the right graph
+    chat_data["subscription_type"] = payload.get("subscriptionType", "free")
 
     # ── Input length guard ───────────────────────────────────────────────────
     # ~4 chars per token heuristic; mirrors the frontend counter
@@ -136,6 +139,8 @@ async def chat_setup_reasonor(request: Request, body: ChatRequest):
     chat_data = body.model_dump()
     chat_data["reasoning"] = True          # Force reasoning for this endpoint
     chat_data["token_limits"] = get_token_limits(payload)
+    # Store subscription type so the stream handler can pick the right graph
+    chat_data["subscription_type"] = payload.get("subscriptionType", "free")
 
     # ── Input length guard ───────────────────────────────────────────────────
     estimated_input_tokens = len(body.message) // 4 + 1
@@ -180,11 +185,28 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
     message = chat_data["message"]
     history = chat_data["history"]
     
-    # Use forced value if provided, otherwise fallback to data from setup
+    # Select the correct agent graph:
+    #   - reasoning=True  + pro user  → pro_reasoner_agent (deepseek-reasoner)
+    #   - reasoning=False + pro user  → pro_agent           (deepseek-pro-chat)
+    #   - standard / free user        → std_agent           (deepseek-chat)
     use_reasoning = force_reasoning if force_reasoning is not None else chat_data.get("reasoning", False)
-    
-    selected_agent = pro_agent if use_reasoning else std_agent
-    logger.info("Using %s workflow for session %s (streaming)", "pro" if use_reasoning else "standard", session_id)
+    sub_type = chat_data.get("subscription_type", "free")
+    is_pro = sub_type in ("pro-individual", "pro-team")
+
+    if use_reasoning:
+        selected_agent = pro_reasoner_agent
+        agent_label = "pro-reasoner"
+    elif is_pro:
+        selected_agent = pro_agent
+        agent_label = "pro"
+    else:
+        selected_agent = std_agent
+        agent_label = "standard"
+
+    logger.info(
+        "Using '%s' workflow for session %s (reasoning=%s, streaming)",
+        agent_label, session_id, use_reasoning
+    )
     
     async def event_generator():
         thread_id = session_id

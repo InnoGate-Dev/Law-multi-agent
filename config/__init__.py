@@ -22,7 +22,9 @@ from config.config import (
     MUSLIM_COLLECTION_NAME,
     MUSLIM_LAW_PDF_PATH,
     PENAL_CODE_COLLECTION_NAME,
+    EVIDENCE_COLLECTION_NAME,
     PENAL_CODE_PDF_PATH,
+    EVIDENCE_PDF_PATH,
     # Qdrant Configuration
     QDRANT_URL,
     ROMAN_COLLECTION_NAME,
@@ -56,6 +58,7 @@ __all__ = [
     "CIVIL_COLLECTION_NAME",
     "ROMAN_COLLECTION_NAME",
     "PENAL_CODE_COLLECTION_NAME",
+    "EVIDENCE_COLLECTION_NAME",
     "VECTOR_SIZE",
     # Embedding Configuration
     "EMBEDDING_MODEL_NAME",
@@ -72,6 +75,7 @@ __all__ = [
     "KANDY_LAW_PDF_PATH",
     "ROMAN_LAW_PDF_PATH",
     "PENAL_CODE_PDF_PATH",
+    "EVIDENCE_PDF_PATH",
     # Model Configuration
     "MODEL_NAME",
     "GOOGLE_API_KEY",
