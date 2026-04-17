@@ -10,30 +10,14 @@ load_dotenv()
 # Qdrant Configuration
 QDRANT_URL = os.getenv("QDRANT_URL")
 
-CONSTITUTION_COLLECTION_NAME = (
-    os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution") + "_v4"
-)
-MUSLIM_COLLECTION_NAME = (
-    os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law") + "_v2"
-)
-THESAWALAME_COLLECTION_NAME = (
-    os.getenv("THESAWALAME_COLLECTION_NAME", "sri_lanka_thesawalame_law") + "_v2"
-)
-KANDY_COLLECTION_NAME = (
-    os.getenv("KANDY_COLLECTION_NAME", "sri_lanka_kandy_law") + "_v2"
-)
-CRIMINAL_COLLECTION_NAME = (
-    os.getenv("CRIMINAL_COLLECTION_NAME", "sri_lanka_criminal_law") + "_v2"
-)
-CIVIL_COLLECTION_NAME = (
-    os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law") + "_v2"
-)
-ROMAN_COLLECTION_NAME = (
-    os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law") + "_v2"
-)
-PENAL_CODE_COLLECTION_NAME = (
-    os.getenv("PENAL_CODE_COLLECTION_NAME", "sri_lanka_penal_code") + "_v2"
-)
+CONSTITUTION_COLLECTION_NAME = os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution_v1")
+MUSLIM_COLLECTION_NAME = os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law_v1")
+THESAWALAME_COLLECTION_NAME = os.getenv("THESAWALAME_COLLECTION_NAME", "sri_lanka_thesawalame_law_v1")
+KANDY_COLLECTION_NAME = os.getenv("KANDY_COLLECTION_NAME", "sri_lanka_kandy_law_v1")
+CRIMINAL_COLLECTION_NAME = os.getenv("CRIMINAL_COLLECTION_NAME", "sri_lanka_criminal_law_v1")
+CIVIL_COLLECTION_NAME = os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law_v1")
+ROMAN_COLLECTION_NAME = os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law_v1")
+PENAL_CODE_COLLECTION_NAME = os.getenv("PENAL_CODE_COLLECTION_NAME", "sri_lanka_pannal_code_v1")
 VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 3072))
 
 # Embedding Configuration

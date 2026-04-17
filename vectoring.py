@@ -15,9 +15,33 @@ from core.logger import get_logger
 logger = get_logger(__name__)
 
 
-class VectorStore:
-    _vector_size_cache = None
+# ── Module-level singletons (created once, reused across all requests) ─────────
+_qdrant_client: Optional["QdrantClient"] = None
+_embedding_model: Optional["GoogleGenerativeAIEmbeddings"] = None
 
+
+def _get_qdrant_client() -> "QdrantClient":
+    """Return the shared QdrantClient, creating it on first call."""
+    global _qdrant_client
+    if _qdrant_client is None:
+        logger.info("Creating shared QdrantClient → %s", config.QDRANT_URL)
+        _qdrant_client = QdrantClient(config.QDRANT_URL)
+    return _qdrant_client
+
+
+def _get_embedding_model() -> "GoogleGenerativeAIEmbeddings":
+    """Return the shared embedding model, creating it on first call."""
+    global _embedding_model
+    if _embedding_model is None:
+        logger.info("Creating shared GoogleGenerativeAIEmbeddings (%s)", config.EMBEDDING_MODEL_NAME)
+        _embedding_model = GoogleGenerativeAIEmbeddings(
+            model=config.EMBEDDING_MODEL_NAME,
+            google_api_key=config.GOOGLE_API_KEY,
+        )
+    return _embedding_model
+
+
+class VectorStore:
     def __init__(self, collection_name: str):
         if not collection_name:
             raise ValueError("collection_name must be provided")
@@ -25,22 +49,14 @@ class VectorStore:
         logger.info("Initializing VectorStore for collection '%s'", collection_name)
 
         self.collection_name = collection_name
-        self.client = QdrantClient(config.QDRANT_URL)
 
-        # ✅ Embedding model (same for indexing + querying)
-        self.embedding_model = GoogleGenerativeAIEmbeddings(
-            model=config.EMBEDDING_MODEL_NAME,
-            google_api_key=config.GOOGLE_API_KEY,
-        )
+        # ✅ Reuse shared singletons — no reconnection on every request
+        self.client = _get_qdrant_client()
+        self.embedding_model = _get_embedding_model()
 
-        # 🔥 Detect vector size dynamically (cached)
-        if VectorStore._vector_size_cache is None:
-            logger.info("Detecting vector size for collection '%s'...", collection_name)
-            sample_vector = self.embedding_model.embed_query("test")
-            VectorStore._vector_size_cache = len(sample_vector)
-            logger.info("Detected and cached embedding vector size: %d", VectorStore._vector_size_cache)
-        
-        self.vector_size = VectorStore._vector_size_cache
+        # ✅ Use VECTOR_SIZE from config — avoids a redundant embed_query("test") API call
+        self.vector_size = config.VECTOR_SIZE
+        logger.debug("VectorStore('%s') using vector_size=%d from config", collection_name, self.vector_size)
 
         self._ensure_collection_exists()
 

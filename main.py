@@ -12,7 +12,7 @@ from config import STD_ALLOW_REASONING, PRO_ALLOW_REASONING
 from core.logger import get_logger
 from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
 from agent.graph import std_agent, pro_agent
-from vectoring import VectorStore
+from tool.rectrive_data import get_vector_store
 
 logger = get_logger(__name__)
 
@@ -30,6 +30,28 @@ app.add_middleware(
 # In-memory store for pending chats
 pending_chats: Dict[str, dict] = {}
 
+
+@app.on_event("startup")
+async def prewarm_vector_stores():
+    """Pre-warm all vector store collections once at server startup.
+    This ensures QdrantClient and the embedding model are only ever
+    created once, not re-initialised on every incoming request.
+    """
+    collections = [
+        config.CIVIL_COLLECTION_NAME,
+        config.ROMAN_COLLECTION_NAME,
+        config.PENAL_CODE_COLLECTION_NAME,
+        config.THESAWALAME_COLLECTION_NAME,
+        config.MUSLIM_COLLECTION_NAME,
+        config.KANDY_COLLECTION_NAME,
+        config.CRIMINAL_COLLECTION_NAME,
+        config.CONSTITUTION_COLLECTION_NAME,
+    ]
+    logger.info("Pre-warming %d vector store collection(s)...", len(collections))
+    for name in collections:
+        get_vector_store(name)
+    logger.info("All vector stores ready.")
+
 class ChatRequest(BaseModel):
     message: str
     session_id: str
@@ -38,11 +60,11 @@ class ChatRequest(BaseModel):
 
 def Documnet_vectoring(pdf_path: str, collection_name: str):
     logger.info("Processing document: %s → collection: %s", pdf_path, collection_name)
-    vector_store = VectorStore(collection_name=collection_name)
+    vector_store = get_vector_store(collection_name)
     documents = vector_store.load_documents(pdf_path)
     chunks = vector_store.split_documents(documents)
     logger.info("Indexing %d chunk(s) into '%s'…", len(chunks), collection_name)
-    vector_store.index_documents(chunks, collection_name)
+    vector_store.index_documents(chunks)
     logger.info("Document vectoring complete for '%s'", pdf_path)
 
 @app.post("/api/stdchat")
