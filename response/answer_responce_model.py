@@ -4,9 +4,24 @@ from enum import Enum
 from .planner_responce_model import LegalDomain
 
 class CitedSource(BaseModel):
-    source_document: str
+    source_document: str = Field(
+        ...,
+        description=(
+            "Formal name of the source Act, Constitutional Article, ordinance, or case — "
+            "e.g. 'Penal Code of Sri Lanka', 'Constitution of Sri Lanka 1978'. "
+            "NEVER use page numbers, file names, or document paths."
+        )
+    )
     domain: LegalDomain
-    section_reference: Optional[str] = None
+    section_reference: Optional[str] = Field(
+        default=None,
+        description=(
+            "Precise legal locator: article number, section number, sub-section, clause letter, "
+            "or sentence number as it appears in the statute. "
+            "Examples: 'Article 12(1)', 'Section 303(2)(b)', 'Article 4 — Sentence 2', "
+            "'Chapter IV, Section 17(a)'. NEVER use page numbers or page ranges."
+        )
+    )
     relevance_to_answer: str = Field(
         ...,
         description="One sentence explaining why this source supports the answer"

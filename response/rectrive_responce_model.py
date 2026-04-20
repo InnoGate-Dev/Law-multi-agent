@@ -11,13 +11,27 @@ class RetrievalStatus(str, Enum):
 
 class DocumentChunk(BaseModel):
     chunk_id: str
-    source_document: str = Field(..., description="Act name, case citation, or article reference. MUST NOT BE THE PAGE NUMBERS OR DOCUMENT NAMES. MUST BE LABLEED BAESD ON THE LEGALE DOMAIN")
+    source_document: str = Field(
+        ...,
+        description=(
+            "Formal legal identifier for the source. MUST be the Act name, Constitutional Article, "
+            "case citation, or ordinance title — e.g. 'Penal Code of Sri Lanka', "
+            "'Constitution of Sri Lanka 1978', 'Kandyan Marriage and Divorce Act'. "
+            "NEVER use page numbers, file names, or document paths."
+        )
+    )
     domain: LegalDomain
     content: str = Field(..., description="Retrieved text content")
     relevance_score: float = Field(..., ge=0.0, le=1.0)
     section_reference: Optional[str] = Field(
         default=None,
-        description=" references must be based on chapters, sections and sendances.  MUST NOT BE THE PAGE NUMBERS OR DOCUMENT NAMES. e.g. 'Chapter 1 Section 303', 'Article 12(1)', 'Chapter IV'"
+        description=(
+            "Precise legal locator within the source document. MUST use article numbers, section numbers, "
+            "sub-section numbers, clause letters, or sentence numbers as they appear in the statute. "
+            "Examples: 'Article 12(1)', 'Section 303', 'Section 303(2)(b)', 'Article 4 — Sentence 2', "
+            "'Chapter IV, Section 17(a)', 'Clause 3 of Section 66'. "
+            "NEVER use page numbers, page ranges, or generic document locations."
+        )
     )
     retrieval_tool_used: str
 
