@@ -1,0 +1,30 @@
+# ── .dockerignore for ai-agent ────────────────────────────────────────────────
+# Python artefacts
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Virtual environments (recreated by uv inside the image)
+.venv/
+
+# Git & IDE
+.git/
+.gitignore
+.github/
+
+# Local secrets (injected via docker-compose env_file)
+.env
+
+# Dev / test files
+test.py
+inspect_langgraph.py
+*.md
+
+# Logs (written at runtime, mount as volume)
+logs/
+
+# uv cache
+.uv/
