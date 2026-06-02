@@ -21,11 +21,19 @@ _embedding_model: Optional["GoogleGenerativeAIEmbeddings"] = None
 
 
 def _get_qdrant_client() -> "QdrantClient":
-    """Return the shared QdrantClient, creating it on first call."""
+    """Return the shared QdrantClient, creating it on first call.
+
+    When QDRANT_API_KEY is set in config the client authenticates with Qdrant;
+    otherwise it connects without authentication (safe for Docker-internal usage).
+    """
     global _qdrant_client
     if _qdrant_client is None:
-        logger.info("Creating shared QdrantClient → %s", config.QDRANT_URL)
-        _qdrant_client = QdrantClient(config.QDRANT_URL)
+        logger.info("Creating shared QdrantClient → %s (auth=%s)",
+                    config.QDRANT_URL, "yes" if config.QDRANT_API_KEY else "no")
+        _qdrant_client = QdrantClient(
+            url=config.QDRANT_URL,
+            api_key=config.QDRANT_API_KEY,  # None → no auth header sent
+        )
     return _qdrant_client
 
 

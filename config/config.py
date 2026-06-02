@@ -9,6 +9,8 @@ load_dotenv()
 
 # Qdrant Configuration
 QDRANT_URL = os.getenv("QDRANT_URL")
+# Optional API key — leave blank to disable Qdrant authentication
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "") or None
 
 CONSTITUTION_COLLECTION_NAME = os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution_v1")
 MUSLIM_COLLECTION_NAME = os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law_v1")
