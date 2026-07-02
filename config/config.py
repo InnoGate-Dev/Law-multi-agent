@@ -132,3 +132,36 @@ MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 1500))
 STD_ALLOW_REASONING = False
 # Pro plan: reasoning workflow IS available
 PRO_ALLOW_REASONING = True
+
+
+# ── Startup validation ────────────────────────────────────────────────────────
+
+def validate_config() -> None:
+    """Validate that all required environment variables are set.
+
+    Called once at import time so the server fails fast at startup with a clear
+    error message rather than raising a cryptic ``AttributeError`` or
+    ``ConnectionRefusedError`` later during a live request.
+
+    Raises:
+        EnvironmentError: If one or more required variables are missing.
+    """
+    required: dict[str, str | None] = {
+        "QDRANT_URL": QDRANT_URL,
+        "DEEPSEEK_API_KEY": DEEPSEEK_API_KEY,
+        "GOOGLE_API_KEY": GOOGLE_API_KEY,
+        "AGENT_JWT_SECRET": AGENT_JWT_SECRET if AGENT_JWT_SECRET else None,
+    }
+
+    missing = [name for name, value in required.items() if not value]
+
+    if missing:
+        raise EnvironmentError(
+            f"Missing required environment variable(s): {', '.join(missing)}. "
+            "Please set them in your .env file or container environment before starting the server."
+        )
+
+
+# Run validation immediately on import so any missing config is reported before
+# the application tries to connect to any external service.
+validate_config()
