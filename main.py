@@ -16,6 +16,7 @@ from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
 from core.exceptions import LawAgentError, VectorStoreError
 from agent.graph import std_agent, pro_agent, pro_reasoner_agent
 from tool.rectrive_data import get_vector_store
+from response.answer_responce_model import AnswerOutput
 
 logger = get_logger(__name__)
 
@@ -374,14 +375,43 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
                     if node_name == "generator" and "messages" in updates:
                         last_msg = updates["messages"][-1]
-                        content = getattr(last_msg, "content", "")
-                        if content:
-                            yield {
-                                "data": json.dumps({
-                                    "type": "token",
-                                    "content": content,
-                                })
-                            }
+                        raw_content = getattr(last_msg, "content", "")
+                        if raw_content:
+                            try:
+                                # Generator stores AnswerOutput as JSON in AIMessage.content
+                                answer_data = json.loads(raw_content)
+                                answer_output = AnswerOutput.model_validate(answer_data)
+
+                                # 1. Stream the full prose answer as a token event
+                                yield {
+                                    "data": json.dumps({
+                                        "type": "token",
+                                        "content": answer_output.full_answer,
+                                    })
+                                }
+
+                                # 2. Emit the complete structured output as a separate event
+                                #    so the frontend can display citations, confidence, etc.
+                                yield {
+                                    "data": json.dumps({
+                                        "type": "structured_output",
+                                        "content": answer_data,
+                                    })
+                                }
+
+                            except (json.JSONDecodeError, Exception) as parse_err:
+                                # Fallback: stream raw content if parsing fails
+                                logger.warning(
+                                    "Failed to parse AnswerOutput JSON for session %s: %s "
+                                    "— falling back to raw content.",
+                                    session_id, parse_err,
+                                )
+                                yield {
+                                    "data": json.dumps({
+                                        "type": "token",
+                                        "content": raw_content,
+                                    })
+                                }
 
             yield {"data": json.dumps({"type": "done"})}
             logger.info("Stream complete for session %s", session_id)

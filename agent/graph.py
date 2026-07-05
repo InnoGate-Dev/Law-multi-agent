@@ -15,6 +15,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from core import llm
 from core.logger import get_logger
 from core.exceptions import AgentError, AgentInitialisationError
+from response.answer_responce_model import AnswerOutput
 
 from agent.agent import (
     planner_agent, rectrival_agent, response_agent,
@@ -65,78 +66,60 @@ def retriever_node(state: AgentState) -> dict:
 
 
 def generator_node(state: AgentState) -> dict:
-    """Standard generator node — synthesises the final answer."""
+    """Standard generator node — synthesises the final AnswerOutput."""
     logger.debug("generator_node() — entry")
-    messages = state.get("messages", [])
-    prompt = list(messages)
-    logger.debug("generator_node() — sending %d messages to response_agent", len(prompt))
-    for i, m in enumerate(prompt):
-        logger.debug(
-            "  Message %d: role=%s, type=%s, content_len=%d",
-            i, getattr(m, "role", "N/A"), type(m).__name__, len(getattr(m, "content", "")),
-        )
     try:
-        final_response_state = response_agent.invoke({"messages": prompt})
-        final_response_msg = final_response_state["messages"][-1]
+        result = response_agent({"messages": state.get("messages", [])})
+        answer_output: AnswerOutput = result["messages"][-1]
         logger.info(
-            "generator_node() — final response generated (%d chars)",
-            len(getattr(final_response_msg, "content", "")),
+            "generator_node() — AnswerOutput produced "
+            "(confidence=%s, sub_answers=%d, full_answer_len=%d)",
+            answer_output.answer_confidence_overall,
+            len(answer_output.sub_answers),
+            len(answer_output.full_answer),
         )
-        return {"messages": [final_response_msg]}
+        # Store the AnswerOutput object directly in state so main.py can access it
+        return {"messages": [AIMessage(content=answer_output.model_dump_json())]}
     except Exception as exc:
         logger.error("generator_node() failed: %s", exc, exc_info=True)
         raise AgentError(f"Generator node error: {exc}") from exc
 
 
 def generator_node_reasonor(state: AgentState) -> dict:
-    """Pro-plan generator with reasoning (deepseek-reasoner). Used only when
-    the user explicitly enables the reasoning toggle — pro-only feature."""
+    """Pro-plan generator with reasoning (deepseek-reasoner).
+    Used only when the user explicitly enables the reasoning toggle — pro-only feature."""
     logger.debug("generator_node_reasonor() — entry")
-    messages = state.get("messages", [])
-    prompt = list(messages)
-    logger.debug(
-        "generator_node_reasonor() — sending %d messages to response_agent_reasonor", len(prompt)
-    )
-    for i, m in enumerate(prompt):
-        logger.debug(
-            "  Message %d: role=%s, type=%s, content_len=%d",
-            i, getattr(m, "role", "N/A"), type(m).__name__, len(getattr(m, "content", "")),
-        )
     try:
-        final_response_state = response_agent_reasonor.invoke({"messages": prompt})
-        final_response_msg = final_response_state["messages"][-1]
+        result = response_agent_reasonor({"messages": state.get("messages", [])})
+        answer_output: AnswerOutput = result["messages"][-1]
         logger.info(
-            "generator_node_reasonor() — final response generated (%d chars)",
-            len(getattr(final_response_msg, "content", "")),
+            "generator_node_reasonor() — AnswerOutput produced "
+            "(confidence=%s, sub_answers=%d, full_answer_len=%d)",
+            answer_output.answer_confidence_overall,
+            len(answer_output.sub_answers),
+            len(answer_output.full_answer),
         )
-        return {"messages": [final_response_msg]}
+        return {"messages": [AIMessage(content=answer_output.model_dump_json())]}
     except Exception as exc:
         logger.error("generator_node_reasonor() failed: %s", exc, exc_info=True)
         raise AgentError(f"Reasoner generator node error: {exc}") from exc
 
 
 def generator_node_pro(state: AgentState) -> dict:
-    """Pro-plan generator without reasoning (deepseek_pro_llm). Used for pro
-    users when the reasoning toggle is OFF — higher token ceiling, same chat model."""
+    """Pro-plan generator without reasoning (deepseek_pro_llm).
+    Used for pro users when the reasoning toggle is OFF — higher token ceiling, same chat model."""
     logger.debug("generator_node_pro() — entry")
-    messages = state.get("messages", [])
-    prompt = list(messages)
-    logger.debug(
-        "generator_node_pro() — sending %d messages to pro_response_agent", len(prompt)
-    )
-    for i, m in enumerate(prompt):
-        logger.debug(
-            "  Message %d: role=%s, type=%s, content_len=%d",
-            i, getattr(m, "role", "N/A"), type(m).__name__, len(getattr(m, "content", "")),
-        )
     try:
-        final_response_state = pro_response_agent.invoke({"messages": prompt})
-        final_response_msg = final_response_state["messages"][-1]
+        result = pro_response_agent({"messages": state.get("messages", [])})
+        answer_output: AnswerOutput = result["messages"][-1]
         logger.info(
-            "generator_node_pro() — final response generated (%d chars)",
-            len(getattr(final_response_msg, "content", "")),
+            "generator_node_pro() — AnswerOutput produced "
+            "(confidence=%s, sub_answers=%d, full_answer_len=%d)",
+            answer_output.answer_confidence_overall,
+            len(answer_output.sub_answers),
+            len(answer_output.full_answer),
         )
-        return {"messages": [final_response_msg]}
+        return {"messages": [AIMessage(content=answer_output.model_dump_json())]}
     except Exception as exc:
         logger.error("generator_node_pro() failed: %s", exc, exc_info=True)
         raise AgentError(f"Pro generator node error: {exc}") from exc
