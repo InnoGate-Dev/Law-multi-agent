@@ -74,20 +74,27 @@ pro_rectrival_agent = _create_agent_safe(deepseek_llm_for_rectrival,   label="pr
 def _create_structured_response_agent(llm, label: str):
     """Build a structured-output chain for the Answer Generator.
 
-    Uses `.with_structured_output(AnswerOutput)` so the LLM is forced to return
-    a validated Pydantic `AnswerOutput` object instead of free-form text.
-    The system prompt is prepended to the message list before each invocation.
+    Primary path: `.with_structured_output(AnswerOutput)` forces the LLM to
+    return a validated Pydantic `AnswerOutput` object.
+
+    Fallback path: if structured parsing fails (e.g., malformed JSON from LLM,
+    API error), the function retries with a plain `.invoke()` call and
+    constructs a minimal `AnswerOutput` from the raw text response. This
+    ensures the stream never ends silently with no content.
 
     Returns a callable that accepts `{"messages": [...]}` and returns
-    `{"messages": [..., AnswerOutput_as_AIMessage]}`.
+    `{"messages": [AnswerOutput]}`.
     """
     try:
         structured_llm = llm.with_structured_output(AnswerOutput)
+        plain_llm = llm  # Kept for fallback use
         system_msg = SystemMessage(content=ANSWER_AGENT_PROMPT)
         logger.debug("Structured response agent '%s' created successfully.", label)
 
         def invoke(state: dict) -> dict:
             messages = [system_msg] + list(state.get("messages", []))
+
+            # ── Primary: structured output ───────────────────────────────────
             try:
                 answer_output: AnswerOutput = structured_llm.invoke(messages)
                 logger.debug(
@@ -98,10 +105,35 @@ def _create_structured_response_agent(llm, label: str):
                     len(answer_output.sub_answers),
                 )
                 return {"messages": [answer_output]}
-            except Exception as exc:
+            except Exception as primary_exc:
+                logger.warning(
+                    "Structured response agent '%s' primary invocation failed: %s "
+                    "— attempting plain-text fallback.",
+                    label, primary_exc,
+                )
+
+            # ── Fallback: plain text → minimal AnswerOutput ──────────────────
+            try:
+                fallback_response = plain_llm.invoke(messages)
+                raw_text = getattr(fallback_response, "content", "") or str(fallback_response)
+                logger.info(
+                    "Structured response agent '%s' fallback succeeded "
+                    "(raw_text_len=%d).",
+                    label, len(raw_text),
+                )
+                # Build a minimal AnswerOutput so the rest of the pipeline works
+                answer_output = AnswerOutput(
+                    original_query=str(state.get("messages", [""])[-1]),
+                    executive_summary=raw_text[:300] if raw_text else "Unable to generate summary.",
+                    sub_answers=[],
+                    full_answer=raw_text or "The AI was unable to generate a structured response. Please try again.",
+                    answer_confidence_overall="low",
+                )
+                return {"messages": [answer_output]}
+            except Exception as fallback_exc:
                 logger.error(
-                    "Structured response agent '%s' invocation failed: %s",
-                    label, exc, exc_info=True,
+                    "Structured response agent '%s' fallback also failed: %s",
+                    label, fallback_exc, exc_info=True,
                 )
                 raise
 
