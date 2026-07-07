@@ -116,16 +116,16 @@ AGENT_JWT_SECRET = os.getenv("AGENT_JWT_SECRET", "")
 # ── Plan-tier token limits ────────────────────────────────────────────────────
 # Standard (free) plan
 MAX_FREE_INPUT_TOKEN = int(os.getenv("MAX_FREE_INPUT_TOKEN", 300))
-MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 650))
+MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 2048))  # raised: AnswerOutput JSON needs ~1500-2500 tokens
 
 # Pro plan
 MAX_PRO_INPUT_TOKEN = int(os.getenv("MAX_PRO_INPUT_TOKEN", 1200))
-MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 1800))
+MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 4096))   # raised: pro users get richer structured output
 
 # Reasoning workflow (pro-only)
 MAX_REASONING_DEPTH = int(os.getenv("MAX_REASONING_DEPTH", 3))
 MAX_REASONING_INPUT_TOKEN = int(os.getenv("MAX_REASONING_INPUT_TOKEN", 1200))
-MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 1500))
+MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 4096))  # raised to match pro
 
 # ── Plan-tier feature flags ───────────────────────────────────────────────────
 # Standard plan: reasoning workflow is NOT available
