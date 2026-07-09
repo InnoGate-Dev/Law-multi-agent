@@ -338,6 +338,8 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
     )
 
     async def event_generator():
+        # Unique request trace ID — appears in every log line for this stream
+        request_id = str(uuid.uuid4())[:8]
         thread_id = session_id
         thread_config = {"configurable": {"thread_id": thread_id}}
 
@@ -348,9 +350,19 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                 messages.append({"role": msg["role"], "content": msg["content"]})
         messages.append({"role": "user", "content": message})
 
-        try:
-            logger.info("Starting stream for session %s", session_id)
+        logger.info(
+            "[%s] Stream starting — session=%s agent=%s history_msgs=%d",
+            request_id, session_id, agent_label, len(history or []),
+        )
 
+        # Per-stream counters for the final summary log
+        events_emitted = 0
+        token_event_fired = False
+        full_answer_captured = ""
+        node_sequence: list[str] = []
+        stream_start = time.monotonic()
+
+        try:
             # Using astream with stream_mode="updates" allows us to see node transitions
             async for event in selected_agent.astream(
                 {"messages": messages},
@@ -358,12 +370,19 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                 config=thread_config,
             ):
                 for node_name, updates in event.items():
+                    node_sequence.append(node_name)
+
                     # Map node names to user-friendly status updates
                     status_map = {
                         "planner": "Planning the response...",
                         "retriever": "Searching verified Sri Lankan statutes...",
                         "generator": "Synthesizing legal advice...",
                     }
+
+                    logger.debug(
+                        "[%s] Node update received — node=%s session=%s",
+                        request_id, node_name, session_id,
+                    )
 
                     if node_name in status_map:
                         yield {
@@ -372,15 +391,42 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                                 "content": status_map[str(node_name)],
                             })
                         }
+                        events_emitted += 1
 
                     if node_name == "generator" and "messages" in updates:
                         last_msg = updates["messages"][-1]
                         raw_content = getattr(last_msg, "content", "")
+
+                        logger.debug(
+                            "[%s] Generator message received — raw_content_len=%d session=%s",
+                            request_id, len(raw_content or ""), session_id,
+                        )
+
                         if raw_content:
                             try:
                                 # Generator stores AnswerOutput as JSON in AIMessage.content
                                 answer_data = json.loads(raw_content)
                                 answer_output = AnswerOutput.model_validate(answer_data)
+
+                                full_answer_captured = answer_output.full_answer or ""
+                                logger.info(
+                                    "[%s] AnswerOutput parsed OK — "
+                                    "confidence=%s sub_answers=%d full_answer_len=%d "
+                                    "exec_summary_len=%d session=%s",
+                                    request_id,
+                                    answer_output.answer_confidence_overall,
+                                    len(answer_output.sub_answers),
+                                    len(full_answer_captured),
+                                    len(answer_output.executive_summary or ""),
+                                    session_id,
+                                )
+
+                                if not full_answer_captured:
+                                    logger.warning(
+                                        "[%s] AnswerOutput.full_answer is EMPTY — "
+                                        "token event will carry empty content. session=%s",
+                                        request_id, session_id,
+                                    )
 
                                 # 1. Stream the full prose answer as a token event
                                 yield {
@@ -389,6 +435,8 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                                         "content": answer_output.full_answer,
                                     })
                                 }
+                                events_emitted += 1
+                                token_event_fired = True
 
                                 # 2. Emit the complete structured output as a separate event
                                 #    so the frontend can display citations, confidence, etc.
@@ -398,28 +446,73 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                                         "content": answer_data,
                                     })
                                 }
+                                events_emitted += 1
 
-                            except (json.JSONDecodeError, Exception) as parse_err:
-                                # Fallback: stream raw content if parsing fails
+                            except json.JSONDecodeError as parse_err:
+                                # Log raw_content so we can see what the LLM produced
                                 logger.warning(
-                                    "Failed to parse AnswerOutput JSON for session %s: %s "
-                                    "— falling back to raw content.",
-                                    session_id, parse_err,
+                                    "[%s] JSONDecodeError parsing generator output — "
+                                    "session=%s error=%s raw_content_len=%d "
+                                    "raw_content_preview=%r",
+                                    request_id, session_id, parse_err,
+                                    len(raw_content),
+                                    raw_content[:500],
                                 )
+                                # Fallback: stream raw content
+                                full_answer_captured = raw_content
                                 yield {
                                     "data": json.dumps({
                                         "type": "token",
                                         "content": raw_content,
                                     })
                                 }
+                                events_emitted += 1
+                                token_event_fired = True
+
+                            except Exception as parse_err:
+                                logger.warning(
+                                    "[%s] Failed to validate AnswerOutput — "
+                                    "session=%s exception_type=%s error=%s "
+                                    "raw_content_preview=%r",
+                                    request_id, session_id,
+                                    type(parse_err).__name__, parse_err,
+                                    raw_content[:500],
+                                )
+                                # Fallback: stream raw content
+                                full_answer_captured = raw_content
+                                yield {
+                                    "data": json.dumps({
+                                        "type": "token",
+                                        "content": raw_content,
+                                    })
+                                }
+                                events_emitted += 1
+                                token_event_fired = True
+                        else:
+                            logger.error(
+                                "[%s] Generator node update has EMPTY raw_content — "
+                                "no token event will fire. session=%s updates_keys=%s",
+                                request_id, session_id, list(updates.keys()),
+                            )
+
+            elapsed_ms = (time.monotonic() - stream_start) * 1000
+            logger.info(
+                "[%s] Stream complete — session=%s agent=%s "
+                "node_sequence=%s events_emitted=%d token_fired=%s "
+                "full_answer_len=%d elapsed=%.1fms",
+                request_id, session_id, agent_label,
+                node_sequence, events_emitted, token_event_fired,
+                len(full_answer_captured), elapsed_ms,
+            )
 
             yield {"data": json.dumps({"type": "done"})}
-            logger.info("Stream complete for session %s", session_id)
+            events_emitted += 1
 
         except LawAgentError as exc:
+            elapsed_ms = (time.monotonic() - stream_start) * 1000
             logger.error(
-                "LawAgentError in stream for session %s: %s",
-                session_id, exc, exc_info=True,
+                "[%s] LawAgentError in stream — session=%s elapsed=%.1fms error=%s",
+                request_id, session_id, elapsed_ms, exc, exc_info=True,
             )
             yield {
                 "data": json.dumps({
@@ -429,9 +522,12 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                 })
             }
         except Exception as exc:
+            elapsed_ms = (time.monotonic() - stream_start) * 1000
             logger.error(
-                "Unexpected error in stream for session %s: %s",
-                session_id, exc, exc_info=True,
+                "[%s] Unexpected error in stream — session=%s elapsed=%.1fms "
+                "exception_type=%s error=%s",
+                request_id, session_id, elapsed_ms,
+                type(exc).__name__, exc, exc_info=True,
             )
             yield {
                 "data": json.dumps({

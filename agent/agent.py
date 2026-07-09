@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 
 # Add the project root to sys.path to allow importing sibling modules like 'core', 'tool', etc.
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -93,34 +94,93 @@ def _create_structured_response_agent(llm, label: str):
 
         def invoke(state: dict) -> dict:
             messages = [system_msg] + list(state.get("messages", []))
+            msg_count = len(messages)
+
+            logger.debug(
+                "Agent '%s' invoking structured LLM (message_count=%d).",
+                label, msg_count,
+            )
 
             # ── Primary: structured output ───────────────────────────────────
+            t0 = time.monotonic()
             try:
                 answer_output: AnswerOutput = structured_llm.invoke(messages)
-                logger.debug(
-                    "Structured response agent '%s' produced AnswerOutput "
-                    "(confidence=%s, sub_answers=%d).",
+                elapsed_ms = (time.monotonic() - t0) * 1000
+
+                # Validate the response is a proper AnswerOutput and not empty
+                if not isinstance(answer_output, AnswerOutput):
+                    logger.error(
+                        "Agent '%s' structured_llm returned unexpected type %s "
+                        "(expected AnswerOutput) — falling back.",
+                        label, type(answer_output).__name__,
+                    )
+                    raise TypeError(
+                        f"Expected AnswerOutput, got {type(answer_output).__name__}"
+                    )
+
+                full_answer_len = len(answer_output.full_answer or "")
+                exec_summary_len = len(answer_output.executive_summary or "")
+
+                if not answer_output.full_answer:
+                    logger.warning(
+                        "Agent '%s' structured output has EMPTY full_answer "
+                        "(confidence=%s, sub_answers=%d, elapsed=%.1fms) — falling back.",
+                        label,
+                        answer_output.answer_confidence_overall,
+                        len(answer_output.sub_answers),
+                        elapsed_ms,
+                    )
+                    raise ValueError("Structured output returned empty full_answer")
+
+                logger.info(
+                    "Agent '%s' structured output OK "
+                    "(confidence=%s, sub_answers=%d, full_answer_len=%d, "
+                    "exec_summary_len=%d, elapsed=%.1fms).",
                     label,
                     answer_output.answer_confidence_overall,
                     len(answer_output.sub_answers),
+                    full_answer_len,
+                    exec_summary_len,
+                    elapsed_ms,
                 )
                 return {"messages": [answer_output]}
+
             except Exception as primary_exc:
+                elapsed_ms = (time.monotonic() - t0) * 1000
                 logger.warning(
-                    "Structured response agent '%s' primary invocation failed: %s "
-                    "— attempting plain-text fallback.",
-                    label, primary_exc,
+                    "Agent '%s' primary structured invocation FAILED after %.1fms — "
+                    "exception_type=%s, detail=%s. Attempting plain-text fallback.",
+                    label,
+                    elapsed_ms,
+                    type(primary_exc).__name__,
+                    primary_exc,
+                    exc_info=True,
                 )
 
             # ── Fallback: plain text → minimal AnswerOutput ──────────────────
+            t1 = time.monotonic()
             try:
                 fallback_response = plain_llm.invoke(messages)
+                fallback_elapsed_ms = (time.monotonic() - t1) * 1000
                 raw_text = getattr(fallback_response, "content", "") or str(fallback_response)
+                raw_text_preview = raw_text[:500] if raw_text else ""
+
                 logger.info(
-                    "Structured response agent '%s' fallback succeeded "
-                    "(raw_text_len=%d).",
-                    label, len(raw_text),
+                    "Agent '%s' fallback plain-text invocation succeeded "
+                    "(raw_text_len=%d, elapsed=%.1fms). Preview: %r",
+                    label,
+                    len(raw_text),
+                    fallback_elapsed_ms,
+                    raw_text_preview,
                 )
+
+                if not raw_text:
+                    logger.error(
+                        "Agent '%s' fallback also produced EMPTY content — "
+                        "both structured and fallback paths returned no text.",
+                        label,
+                    )
+
                 # Build a minimal AnswerOutput so the rest of the pipeline works
                 answer_output = AnswerOutput(
                     original_query=str(state.get("messages", [""])[-1]),
@@ -129,11 +189,23 @@ def _create_structured_response_agent(llm, label: str):
                     full_answer=raw_text or "The AI was unable to generate a structured response. Please try again.",
                     answer_confidence_overall="low",
                 )
+                logger.debug(
+                    "Agent '%s' fallback AnswerOutput built "
+                    "(full_answer_len=%d, confidence=low).",
+                    label, len(answer_output.full_answer),
+                )
                 return {"messages": [answer_output]}
+
             except Exception as fallback_exc:
+                fallback_elapsed_ms = (time.monotonic() - t1) * 1000
                 logger.error(
-                    "Structured response agent '%s' fallback also failed: %s",
-                    label, fallback_exc, exc_info=True,
+                    "Agent '%s' fallback plain-text invocation ALSO FAILED after %.1fms — "
+                    "exception_type=%s, detail=%s. Both paths exhausted.",
+                    label,
+                    fallback_elapsed_ms,
+                    type(fallback_exc).__name__,
+                    fallback_exc,
+                    exc_info=True,
                 )
                 raise
 

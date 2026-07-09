@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 
 # Add the project root to sys.path to allow importing sibling modules like 'core', 'tool', etc.
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -37,13 +38,22 @@ def planner_node(state: AgentState) -> dict:
     """Standard planner node — builds a retrieval plan from the user message."""
     logger.debug("planner_node() — entry")
     messages = state.get("messages", [])
+    t0 = time.monotonic()
     try:
         plan_response = planner_agent.invoke({"messages": list(messages)})
         final_plan_msg = plan_response["messages"][-1]
-        logger.debug("planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.debug(
+            "planner_node() — plan generated (chars=%d, elapsed=%.1fms)",
+            len(final_plan_msg.content), elapsed_ms,
+        )
         return {"plan": final_plan_msg.content}
     except Exception as exc:
-        logger.error("planner_node() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "planner_node() FAILED after %.1fms — exception_type=%s: %s",
+            elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Planner node error: {exc}") from exc
 
 
@@ -52,76 +62,136 @@ def retriever_node(state: AgentState) -> dict:
     logger.debug("retriever_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
+    t0 = time.monotonic()
     try:
         response = rectrival_agent.invoke({"messages": prompt})
         new_messages = response["messages"][len(prompt):]
+        elapsed_ms = (time.monotonic() - t0) * 1000
         logger.debug(
-            "retriever_node() — response generated, returning %d new message(s)",
-            len(new_messages),
+            "retriever_node() — done (new_messages=%d, elapsed=%.1fms)",
+            len(new_messages), elapsed_ms,
         )
         return {"messages": new_messages}
     except Exception as exc:
-        logger.error("retriever_node() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "retriever_node() FAILED after %.1fms — exception_type=%s: %s",
+            elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Retriever node error: {exc}") from exc
+
+
+def _finalise_generator_output(label: str, result: dict, elapsed_ms: float) -> dict:
+    """
+    Shared post-processing for every generator node:
+    - Validates the AnswerOutput is present and non-empty.
+    - Converts it to a JSON AIMessage.
+    - Emits a standardised INFO log so all generator paths are comparable.
+    """
+    answer_output: AnswerOutput = result["messages"][-1]
+
+    if not isinstance(answer_output, AnswerOutput):
+        logger.error(
+            "%s returned unexpected type %s instead of AnswerOutput.",
+            label, type(answer_output).__name__,
+        )
+        raise AgentError(
+            f"{label}: agent returned {type(answer_output).__name__}, expected AnswerOutput"
+        )
+
+    full_answer_len = len(answer_output.full_answer or "")
+    json_content = answer_output.model_dump_json()
+    json_len = len(json_content)
+
+    if not answer_output.full_answer:
+        logger.warning(
+            "%s produced an EMPTY full_answer "
+            "(confidence=%s, sub_answers=%d, elapsed=%.1fms). "
+            "AIMessage will contain a placeholder.",
+            label,
+            answer_output.answer_confidence_overall,
+            len(answer_output.sub_answers),
+            elapsed_ms,
+        )
+    else:
+        logger.info(
+            "%s OK — confidence=%s, sub_answers=%d, "
+            "full_answer_len=%d, json_len=%d, elapsed=%.1fms",
+            label,
+            answer_output.answer_confidence_overall,
+            len(answer_output.sub_answers),
+            full_answer_len,
+            json_len,
+            elapsed_ms,
+        )
+
+    ai_message = AIMessage(content=json_content)
+    logger.debug(
+        "%s AIMessage.content set (json_len=%d, first_100=%r)",
+        label, json_len, json_content[:100],
+    )
+    return {"messages": [ai_message]}
 
 
 def generator_node(state: AgentState) -> dict:
     """Standard generator node — synthesises the final AnswerOutput."""
-    logger.debug("generator_node() — entry")
+    label = "generator_node[std]"
+    logger.debug("%s — entry", label)
+    t0 = time.monotonic()
     try:
         result = response_agent({"messages": state.get("messages", [])})
-        answer_output: AnswerOutput = result["messages"][-1]
-        logger.info(
-            "generator_node() — AnswerOutput produced "
-            "(confidence=%s, sub_answers=%d, full_answer_len=%d)",
-            answer_output.answer_confidence_overall,
-            len(answer_output.sub_answers),
-            len(answer_output.full_answer),
-        )
-        # Store the AnswerOutput object directly in state so main.py can access it
-        return {"messages": [AIMessage(content=answer_output.model_dump_json())]}
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        return _finalise_generator_output(label, result, elapsed_ms)
+    except AgentError:
+        raise
     except Exception as exc:
-        logger.error("generator_node() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "%s FAILED after %.1fms — exception_type=%s: %s",
+            label, elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Generator node error: {exc}") from exc
 
 
 def generator_node_reasonor(state: AgentState) -> dict:
     """Pro-plan generator with reasoning (deepseek-reasoner).
     Used only when the user explicitly enables the reasoning toggle — pro-only feature."""
-    logger.debug("generator_node_reasonor() — entry")
+    label = "generator_node[pro-reasoner]"
+    logger.debug("%s — entry", label)
+    t0 = time.monotonic()
     try:
         result = response_agent_reasonor({"messages": state.get("messages", [])})
-        answer_output: AnswerOutput = result["messages"][-1]
-        logger.info(
-            "generator_node_reasonor() — AnswerOutput produced "
-            "(confidence=%s, sub_answers=%d, full_answer_len=%d)",
-            answer_output.answer_confidence_overall,
-            len(answer_output.sub_answers),
-            len(answer_output.full_answer),
-        )
-        return {"messages": [AIMessage(content=answer_output.model_dump_json())]}
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        return _finalise_generator_output(label, result, elapsed_ms)
+    except AgentError:
+        raise
     except Exception as exc:
-        logger.error("generator_node_reasonor() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "%s FAILED after %.1fms — exception_type=%s: %s",
+            label, elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Reasoner generator node error: {exc}") from exc
 
 
 def generator_node_pro(state: AgentState) -> dict:
     """Pro-plan generator without reasoning (deepseek_pro_llm).
     Used for pro users when the reasoning toggle is OFF — higher token ceiling, same chat model."""
-    logger.debug("generator_node_pro() — entry")
+    label = "generator_node[pro]"
+    logger.debug("%s — entry", label)
+    t0 = time.monotonic()
     try:
         result = pro_response_agent({"messages": state.get("messages", [])})
-        answer_output: AnswerOutput = result["messages"][-1]
-        logger.info(
-            "generator_node_pro() — AnswerOutput produced "
-            "(confidence=%s, sub_answers=%d, full_answer_len=%d)",
-            answer_output.answer_confidence_overall,
-            len(answer_output.sub_answers),
-            len(answer_output.full_answer),
-        )
-        return {"messages": [AIMessage(content=answer_output.model_dump_json())]}
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        return _finalise_generator_output(label, result, elapsed_ms)
+    except AgentError:
+        raise
     except Exception as exc:
-        logger.error("generator_node_pro() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "%s FAILED after %.1fms — exception_type=%s: %s",
+            label, elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Pro generator node error: {exc}") from exc
 
 
@@ -131,13 +201,22 @@ def _pro_planner_node(state: AgentState) -> dict:
     """Pro-plan planner node — uses deepseek_pro_llm (higher token ceiling)."""
     logger.debug("_pro_planner_node() — entry")
     messages = state.get("messages", [])
+    t0 = time.monotonic()
     try:
         plan_response = pro_planner_agent.invoke({"messages": list(messages)})
         final_plan_msg = plan_response["messages"][-1]
-        logger.debug("_pro_planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.debug(
+            "_pro_planner_node() — plan generated (chars=%d, elapsed=%.1fms)",
+            len(final_plan_msg.content), elapsed_ms,
+        )
         return {"plan": final_plan_msg.content}
     except Exception as exc:
-        logger.error("_pro_planner_node() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "_pro_planner_node() FAILED after %.1fms — exception_type=%s: %s",
+            elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Pro planner node error: {exc}") from exc
 
 
@@ -146,16 +225,22 @@ def _pro_retriever_node(state: AgentState) -> dict:
     logger.debug("_pro_retriever_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
+    t0 = time.monotonic()
     try:
         response = pro_rectrival_agent.invoke({"messages": prompt})
         new_messages = response["messages"][len(prompt):]
+        elapsed_ms = (time.monotonic() - t0) * 1000
         logger.debug(
-            "_pro_retriever_node() — response generated, returning %d new message(s)",
-            len(new_messages),
+            "_pro_retriever_node() — done (new_messages=%d, elapsed=%.1fms)",
+            len(new_messages), elapsed_ms,
         )
         return {"messages": new_messages}
     except Exception as exc:
-        logger.error("_pro_retriever_node() failed: %s", exc, exc_info=True)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        logger.error(
+            "_pro_retriever_node() FAILED after %.1fms — exception_type=%s: %s",
+            elapsed_ms, type(exc).__name__, exc, exc_info=True,
+        )
         raise AgentError(f"Pro retriever node error: {exc}") from exc
 
 
