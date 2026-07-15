@@ -247,14 +247,36 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                     
                     if node_name == "generator" and "messages" in updates:
                         last_msg = updates["messages"][-1]
-                        content = getattr(last_msg, "content", "")
+                        raw_content = getattr(last_msg, "content", "")
+
+                        # AIMessage.content can be a plain string OR a list of
+                        # content blocks (e.g. [{"type": "text", "text": "..."}]).
+                        # Normalise to a plain string so the frontend can render it.
+                        if isinstance(raw_content, list):
+                            content = "".join(
+                                block.get("text", "") if isinstance(block, dict) else str(block)
+                                for block in raw_content
+                            )
+                        else:
+                            content = raw_content
+
                         if content:
+                            logger.info(
+                                "Yielding token for session %s (%d chars)",
+                                session_id, len(content)
+                            )
                             yield {
                                 "data": json.dumps({
                                     "type": "token", 
                                     "content": content
                                 })
                             }
+                        else:
+                            logger.warning(
+                                "Generator node produced empty content for session %s. "
+                                "raw_content type=%s value=%r",
+                                session_id, type(raw_content).__name__, raw_content
+                            )
 
             yield {
                 "data": json.dumps({"type": "done"})

@@ -160,28 +160,20 @@ class VectorStore:
     # ---------------------------
     def search(self, query: str, limit: int = 5) -> str:
         logger.info("Searching for: %s", query)
-        print(f"\n[DEBUG] Executing search in collection: {self.collection_name}")
-        print(f"[DEBUG] Search Query: {query}")
 
         if not query.strip():
-            print("[DEBUG] Query is empty!")
             return "Empty query."
 
         # 🔥 Embed query
-        print("[DEBUG] Embedding query...")
         query_vector = self.embedding_model.embed_query(query)
-        print(f"[DEBUG] Embedded query vector dimension: {len(query_vector)}")
 
         # 🔥 Search Qdrant
-        print("[DEBUG] Querying Qdrant...")
         results = self.client.query_points(
             collection_name=self.collection_name,
             query=query_vector,
             limit=limit,
             with_payload=True,
         ).points
-        print(f"[DEBUG] search results =====> Found {len(results)} results")
-        print(results)
         logger.info("Found %d results", len(results))
 
         # ❌ No results
