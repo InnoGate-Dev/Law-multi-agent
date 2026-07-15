@@ -49,9 +49,9 @@ def planner_node(state: AgentState):
 def retriever_node(state: AgentState):
     logger.debug("retriever_node() — entry")
     messages = state.get("messages", [])
-
+    print("retriever node message => ", messages)
     prompt = list(messages)
-
+    print("retriever node prompt => ", prompt)
     response = rectrival_agent.invoke({"messages": prompt})
     print("data rectrived ===>")
     print(response) 

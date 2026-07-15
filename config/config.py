@@ -8,7 +8,9 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 load_dotenv()
 
 # Qdrant Configuration
-QDRANT_URL = os.getenv("QDRANT_URL")
+CLUSTERENDPOINT = os.getenv("CLUSTERENDPOINT")
+QDRANT_URL = CLUSTERENDPOINT if CLUSTERENDPOINT else os.getenv("QDRANT_URL")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 CONSTITUTION_COLLECTION_NAME = os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution_v1")
 MUSLIM_COLLECTION_NAME = os.getenv("MUSLIM_COLLECTION_NAME", "sri_lanka_muslim_law_v1")

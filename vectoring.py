@@ -12,6 +12,15 @@ from qdrant_client.models import PointStruct, VectorParams, Distance
 from config import config
 from core.logger import get_logger
 
+import socket
+
+# Force IPv4 to prevent httpx IPv6 resolution stalls causing query hangs
+old_getaddrinfo = socket.getaddrinfo
+def new_getaddrinfo(*args, **kwargs):
+    responses = old_getaddrinfo(*args, **kwargs)
+    return [response for response in responses if response[0] == socket.AF_INET]
+socket.getaddrinfo = new_getaddrinfo
+
 logger = get_logger(__name__)
 
 
@@ -24,8 +33,8 @@ def _get_qdrant_client() -> "QdrantClient":
     """Return the shared QdrantClient, creating it on first call."""
     global _qdrant_client
     if _qdrant_client is None:
-        logger.info("Creating shared QdrantClient → %s", config.QDRANT_URL)
-        _qdrant_client = QdrantClient(config.QDRANT_URL)
+        logger.info("Creating shared QdrantClient → %s (auth=%s)", config.QDRANT_URL, "yes" if config.QDRANT_API_KEY else "no")
+        _qdrant_client = QdrantClient(url=config.QDRANT_URL, api_key=config.QDRANT_API_KEY)
     return _qdrant_client
 
 
@@ -37,6 +46,7 @@ def _get_embedding_model() -> "GoogleGenerativeAIEmbeddings":
         _embedding_model = GoogleGenerativeAIEmbeddings(
             model=config.EMBEDDING_MODEL_NAME,
             google_api_key=config.GOOGLE_API_KEY,
+            output_dimensionality=config.VECTOR_SIZE,
         )
     return _embedding_model
 
@@ -150,21 +160,27 @@ class VectorStore:
     # ---------------------------
     def search(self, query: str, limit: int = 5) -> str:
         logger.info("Searching for: %s", query)
+        print(f"\n[DEBUG] Executing search in collection: {self.collection_name}")
+        print(f"[DEBUG] Search Query: {query}")
 
         if not query.strip():
+            print("[DEBUG] Query is empty!")
             return "Empty query."
 
         # 🔥 Embed query
+        print("[DEBUG] Embedding query...")
         query_vector = self.embedding_model.embed_query(query)
+        print(f"[DEBUG] Embedded query vector dimension: {len(query_vector)}")
 
         # 🔥 Search Qdrant
+        print("[DEBUG] Querying Qdrant...")
         results = self.client.query_points(
             collection_name=self.collection_name,
             query=query_vector,
             limit=limit,
             with_payload=True,
         ).points
-        print("search results =====> ")
+        print(f"[DEBUG] search results =====> Found {len(results)} results")
         print(results)
         logger.info("Found %d results", len(results))
 

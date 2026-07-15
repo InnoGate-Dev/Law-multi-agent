@@ -263,8 +263,12 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                     
         except Exception as e:
             logger.error("Error in event_generator for session %s: %s", session_id, e, exc_info=True)
+            error_msg = str(e)
+            if "429" in error_msg or "ResourceExhausted" in error_msg or "quota" in error_msg.lower() or "rate limit" in error_msg.lower():
+                error_msg = "API Rate limit exceeded. Please wait a moment and try again."
+            
             yield {
-                "data": json.dumps({"type": "error", "content": str(e)})
+                "data": json.dumps({"type": "error", "content": error_msg})
             }
 
     return EventSourceResponse(event_generator())
