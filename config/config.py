@@ -9,7 +9,7 @@ load_dotenv()
 
 # Qdrant Configuration
 CLUSTERENDPOINT = os.getenv("CLUSTERENDPOINT")
-QDRANT_URL = CLUSTERENDPOINT if CLUSTERENDPOINT else os.getenv("QDRANT_URL")
+QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 CONSTITUTION_COLLECTION_NAME = os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution_v1")

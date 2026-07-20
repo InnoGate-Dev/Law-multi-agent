@@ -2,8 +2,10 @@
 index_all.py — Run once to index all law PDFs into their Qdrant collections.
 
 Usage:
-    python index_all.py                 # index every PDF
-    python index_all.py constitution    # index only the constitution
+    python index_all.py                     # index every PDF (skips already-indexed)
+    python index_all.py constitution        # index only the constitution
+    python index_all.py --force             # re-index everything, even if data exists
+    python index_all.py constitution --force
 """
 
 import sys
@@ -54,7 +56,9 @@ def index_document(key: str, pdf_path: str, collection_name: str):
 
 
 def main():
-    targets = sys.argv[1:]  # optional filter, e.g. python index_all.py constitution
+    args = sys.argv[1:]
+    force = "--force" in args
+    targets = [a for a in args if not a.startswith("--")]
 
     selected = {k: v for k, v in DOCUMENTS.items()
                 if not targets or k in targets}
@@ -65,8 +69,27 @@ def main():
         sys.exit(1)
 
     logger.info("Indexing %d document(s): %s", len(selected), list(selected.keys()))
+    if force:
+        logger.info("--force flag set: will re-index even if data already exists.")
+
+    from qdrant_client import QdrantClient
+    qclient = QdrantClient(url=config.QDRANT_URL, api_key=config.QDRANT_API_KEY)
 
     for key, (pdf_path, collection_name) in selected.items():
+        # ── Skip already-indexed collections (unless --force) ──────────────────
+        if not force:
+            try:
+                count = qclient.count(collection_name=collection_name).count
+                if count > 0:
+                    logger.info(
+                        "[%s] Collection '%s' already has %d vectors — skipping. "
+                        "Use --force to re-index.",
+                        key, collection_name, count,
+                    )
+                    continue
+            except Exception:
+                pass  # collection may not exist yet; proceed normally
+
         try:
             index_document(key, pdf_path, collection_name)
         except Exception as e:
