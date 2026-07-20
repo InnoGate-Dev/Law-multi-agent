@@ -13,8 +13,115 @@ from core.logger import get_logger
 from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
 from agent.graph import std_agent, pro_agent, pro_reasoner_agent
 from tool.rectrive_data import get_vector_store
+import re
 
 logger = get_logger(__name__)
+
+
+def normalize_llm_content(content: str) -> str:
+    """Normalize LLM output to plain Markdown.
+
+    In production the model sometimes ignores the "respond in Markdown only"
+    instruction and returns a JSON object (optionally wrapped in a ```json
+    code fence).  This function detects that case and converts the structured
+    JSON into a readable Markdown string so the frontend always receives
+    human-readable text.
+
+    Handled shapes
+    ──────────────
+    • Plain Markdown string            → returned as-is
+    • ```json\\n{...}\\n```             → JSON stripped, then converted
+    • ```markdown\\n...\\n```           → outer fence stripped, returned
+    • Raw JSON string starting with {  → converted directly
+    """
+    if not content:
+        return content
+
+    stripped = content.strip()
+
+    # ── 1. Strip ```json ... ``` or ```markdown ... ``` fences ───────────────
+    json_fence_match = re.match(
+        r"^```(?:json|JSON)\s*\n([\s\S]*?)\n?```\s*$", stripped
+    )
+    markdown_fence_match = re.match(
+        r"^```(?:markdown|MARKDOWN)\s*\n([\s\S]*?)\n?```\s*$", stripped
+    )
+
+    if json_fence_match:
+        inner = json_fence_match.group(1).strip()
+    elif markdown_fence_match:
+        # Already markdown — just unwrap the fence
+        return markdown_fence_match.group(1).strip()
+    else:
+        inner = stripped
+
+    # ── 2. Try to parse as JSON ───────────────────────────────────────────────
+    if not (inner.startswith("{") or inner.startswith("[")):
+        # Not JSON — return the (already stripped) content as-is
+        return inner
+
+    try:
+        parsed = json.loads(inner)
+    except json.JSONDecodeError:
+        # Looks like JSON but isn't valid — return cleaned string
+        return inner
+
+    # ── 3. Convert the structured JSON to Markdown ────────────────────────────
+    # Expected shape (from ANSWER_AGENT_PROMPT):
+    # {
+    #   "executive_summary": "...",
+    #   "sub_answers": [
+    #     {
+    #       "sub_question_id": "sq_1",
+    #       "question_addressed": "...",
+    #       "answer": "...",
+    #       "cited_sources": ["...", ...]
+    #     }
+    #   ]
+    # }
+    if not isinstance(parsed, dict):
+        return inner  # Unexpected shape — bail out
+
+    lines: list[str] = []
+
+    # Executive summary
+    summary = parsed.get("executive_summary") or parsed.get("summary") or parsed.get("answer")
+    if summary:
+        lines.append(f"## Summary\n\n{summary}\n")
+
+    # Sub-answers
+    sub_answers = parsed.get("sub_answers") or parsed.get("answers") or []
+    if isinstance(sub_answers, list):
+        for idx, sub in enumerate(sub_answers, start=1):
+            if not isinstance(sub, dict):
+                continue
+            question = sub.get("question_addressed") or sub.get("question") or f"Question {idx}"
+            answer = sub.get("answer") or sub.get("content") or ""
+            sources = sub.get("cited_sources") or sub.get("sources") or []
+
+            lines.append(f"### {question}\n\n{answer}\n")
+
+            if sources:
+                lines.append("**Sources:**")
+                for src in sources:
+                    lines.append(f"- {src}")
+                lines.append("")  # blank line after sources
+
+    # Fallback: output / text / content keys
+    if not lines:
+        fallback = (
+            parsed.get("output")
+            or parsed.get("text")
+            or parsed.get("content")
+            or parsed.get("response")
+        )
+        if fallback:
+            return str(fallback)
+        # Last resort: pretty-print as a code block so it at least renders
+        return f"```json\n{json.dumps(parsed, indent=2)}\n```"
+
+    return "\n".join(lines)
+
 
 app = FastAPI(title="LawAI API")
 
@@ -257,14 +364,6 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                             (str(raw_content)[:200] if raw_content else ""),
                         )
 
-                        # AIMessage.content can be:
-                        #   1. A plain string → use as-is.
-                        #   2. A list of content blocks (e.g. DeepSeek Reasoner returns
-                        #      [{"type": "thinking", "thinking": "..."}, {"type": "text", "text": "..."}]).
-                        #      We ONLY want "text" blocks — "thinking"/"reasoning_content"
-                        #      blocks must be filtered out or they appear as raw JSON in the chat UI.
-                        #   3. A JSON-serialised string (some LangChain agent wrappers) →
-                        #      try to parse and extract the "output" or "text" key.
                         if isinstance(raw_content, list):
                             text_parts = []
                             for block in raw_content:
@@ -278,31 +377,12 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                                         text_parts.append(block.get("text", block.get("content", "")))
                                 else:
                                     text_parts.append(str(block))
-                            content = "".join(text_parts)
-                        elif isinstance(raw_content, str):
-                            # Guard: detect if the string is accidentally JSON (e.g. from
-                            # some LangChain agent wrappers that serialise the full agent output)
-                            stripped = raw_content.strip()
-                            if stripped.startswith("{") or stripped.startswith("["):
-                                try:
-                                    parsed = json.loads(stripped)
-                                    if isinstance(parsed, dict):
-                                        # Try common keys used by LangChain agent outputs
-                                        content = (
-                                            parsed.get("output")
-                                            or parsed.get("text")
-                                            or parsed.get("answer")
-                                            or parsed.get("content")
-                                            or raw_content  # Fallback: use as-is
-                                        )
-                                    else:
-                                        content = raw_content
-                                except json.JSONDecodeError:
-                                    content = raw_content
-                            else:
-                                content = raw_content
+                            raw_text = "".join(text_parts)
                         else:
-                            content = str(raw_content) if raw_content else ""
+                            raw_text = str(raw_content) if raw_content else ""
+
+                        # ── Normalise: strip ```json fences / convert JSON → Markdown
+                        content = normalize_llm_content(raw_text)
 
                         if content:
                             logger.info(
