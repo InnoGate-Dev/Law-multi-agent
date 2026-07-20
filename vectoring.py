@@ -3,11 +3,15 @@ from uuid import uuid4
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_core.documents import Document
 
 from qdrant_client import QdrantClient
-from qdrant_client.models import PointStruct, VectorParams, Distance
+from qdrant_client.models import (
+    PointStruct,
+    VectorParams,
+    Distance,
+    Document as QdrantDocument,  # for server-side inference
+)
 
 from config import config
 from core.logger import get_logger
@@ -31,9 +35,15 @@ socket.getaddrinfo = new_getaddrinfo
 logger = get_logger(__name__)
 
 
-# ── Module-level singletons (created once, reused across all requests) ─────────
+# ── Qdrant Inference model (server-side, free, no rate limits) ────────────────
+# Uses the "All MiniLM L6 v2" model enabled in Qdrant Cloud Inference UI.
+# Model name: sentence-transformers/all-minilm-l6-v2
+# Dimensionality: 384  ← must match VECTOR_SIZE in config
+QDRANT_INFERENCE_MODEL = "sentence-transformers/all-minilm-l6-v2"
+
+
+# ── Module-level singleton ─────────────────────────────────────────────────────
 _qdrant_client: Optional["QdrantClient"] = None
-_embedding_model: Optional["GoogleGenerativeAIEmbeddings"] = None
 
 
 def _get_qdrant_client() -> "QdrantClient":
@@ -47,26 +57,18 @@ def _get_qdrant_client() -> "QdrantClient":
     """
     global _qdrant_client
     if _qdrant_client is None:
-        logger.info("Creating shared QdrantClient → %s (auth=%s)", config.QDRANT_URL, "yes" if config.QDRANT_API_KEY else "no")
-        _qdrant_client = QdrantClient(url=config.QDRANT_URL, api_key=config.QDRANT_API_KEY)
-    return _qdrant_client
-
-
-def _get_embedding_model() -> "GoogleGenerativeAIEmbeddings":
-    """Return the shared embedding model, creating it on first call.
-
-    Raises:
-        EmbeddingError: If the embedding model cannot be instantiated.
-    """
-    global _embedding_model
-    if _embedding_model is None:
-        logger.info("Creating shared GoogleGenerativeAIEmbeddings (%s)", config.EMBEDDING_MODEL_NAME)
-        _embedding_model = GoogleGenerativeAIEmbeddings(
-            model=config.EMBEDDING_MODEL_NAME,
-            google_api_key=config.GOOGLE_API_KEY,
-            output_dimensionality=config.VECTOR_SIZE,
+        logger.info(
+            "Creating shared QdrantClient → %s (auth=%s)",
+            config.QDRANT_URL,
+            "yes" if config.QDRANT_API_KEY else "no",
         )
-    return _embedding_model
+        _qdrant_client = QdrantClient(
+            url=config.QDRANT_URL,
+            api_key=config.QDRANT_API_KEY,
+            check_compatibility=False,  # suppress version mismatch warning
+            cloud_inference=True,       # use Qdrant Cloud server-side inference
+        )
+    return _qdrant_client
 
 
 class VectorStore:
@@ -77,16 +79,18 @@ class VectorStore:
         logger.info("Initializing VectorStore for collection '%s'", collection_name)
 
         self.collection_name = collection_name
-
-        # Reuse shared singletons — no reconnection on every request
         self.client = _get_qdrant_client()
-        self.embedding_model = _get_embedding_model()
 
-        # Use VECTOR_SIZE from config — avoids a redundant embed_query("test") API call
+        # Qdrant Inference model (server-side — no Google API calls)
+        self.inference_model = QDRANT_INFERENCE_MODEL
+
+        # Vector size must match the inference model dimensionality (384 for MiniLM L6 v2)
         self.vector_size = config.VECTOR_SIZE
         logger.debug(
-            "VectorStore('%s') using vector_size=%d from config",
-            collection_name, self.vector_size,
+            "VectorStore('%s') using Qdrant Inference model='%s', vector_size=%d",
+            collection_name,
+            self.inference_model,
+            self.vector_size,
         )
 
         self._ensure_collection_exists()
@@ -108,190 +112,123 @@ class VectorStore:
                 f"Cannot check existence of collection '{self.collection_name}': {exc}"
             ) from exc
 
-        if not exists:
-            logger.info("Creating collection '%s'...", self.collection_name)
-            try:
-                self.client.create_collection(
-                    collection_name=self.collection_name,
-                    vectors_config=VectorParams(
-                        size=self.vector_size,
-                        distance=Distance.COSINE,
-                    ),
-                )
-                logger.info("Collection '%s' created successfully.", self.collection_name)
-            except Exception as exc:
-                logger.error(
-                    "Failed to create collection '%s': %s",
-                    self.collection_name, exc, exc_info=True,
-                )
-                raise CollectionCreationError(
-                    f"Cannot create collection '{self.collection_name}': {exc}"
-                ) from exc
+            logger.info("Collection '%s' created successfully.", self.collection_name)
         else:
             logger.info("Collection '%s' already exists.", self.collection_name)
 
     def load_documents(self, file_path: str) -> List[Document]:
-        """Load a PDF file and return its pages as LangChain Documents.
-
-        Raises:
-            DocumentLoadError: If the file is not found or cannot be parsed.
-        """
         logger.info("Loading PDF: %s", file_path)
-        try:
-            loader = PyPDFLoader(file_path)
-            documents = loader.load()
-        except FileNotFoundError as exc:
-            logger.error("PDF not found: %s", file_path, exc_info=True)
-            raise DocumentLoadError(f"PDF file not found: '{file_path}'") from exc
-        except Exception as exc:
-            logger.error("Failed to load PDF '%s': %s", file_path, exc, exc_info=True)
-            raise DocumentLoadError(f"Cannot load PDF '{file_path}': {exc}") from exc
-
-        logger.info("Loaded %d document(s) from '%s'", len(documents), file_path)
+        loader = PyPDFLoader(file_path)
+        documents = loader.load()
+        logger.info("Loaded %d document(s)", len(documents))
         return documents
 
     def split_documents(self, documents: List[Document]) -> List[Document]:
-        """Split documents into chunks using a recursive character splitter."""
-        if not documents:
-            logger.warning("split_documents() called with empty document list — returning [].")
-            return []
-
-        logger.info("Splitting %d document(s)...", len(documents))
-        try:
-            text_splitter = RecursiveCharacterTextSplitter(
-                chunk_size=config.CHUNK_SIZE or 1000,
-                chunk_overlap=config.CHUNK_OVERLAP or 200,
-            )
-            texts = text_splitter.split_documents(documents)
-        except Exception as exc:
-            logger.error("Failed to split documents: %s", exc, exc_info=True)
-            raise DocumentLoadError(f"Cannot split documents: {exc}") from exc
-
-        logger.info("Created %d chunk(s)", len(texts))
+        logger.info("Splitting documents...")
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=config.CHUNK_SIZE or 1000,
+            chunk_overlap=config.CHUNK_OVERLAP or 100,
+        )
+        texts = text_splitter.split_documents(documents)
+        logger.info("Created %d chunks", len(texts))
         return texts
 
-    def index_documents(self, texts: List[Document]) -> None:
-        """Embed and upsert documents into Qdrant.
-
-        Raises:
-            EmbeddingError: If embedding generation fails.
-            EmbeddingDimensionMismatchError: If the returned vector size is wrong.
-            VectorStoreError: If upserting into Qdrant fails.
+    def index_documents(self, texts: List[Document]):
+        """
+        Upload documents using Qdrant server-side inference.
+        Text is sent to Qdrant as-is; the inference model embeds it on the server.
+        No Google API calls — no rate limits, no daily quotas.
         """
         if not texts:
             logger.warning("index_documents() called with empty text list — nothing to index.")
             return
 
-        logger.info("Indexing %d chunk(s) into '%s'...", len(texts), self.collection_name)
+        logger.info("Indexing %d chunks via Qdrant Inference (%s)…", len(texts), self.inference_model)
 
-        ids = [str(uuid4()) for _ in texts]
-        contents = [t.page_content for t in texts]
+        # Build points using QdrantDocument for server-side embedding
+        UPSERT_BATCH = 100
+        total = len(texts)
 
-        # Generate embeddings
-        logger.debug("Generating embeddings for %d chunk(s)...", len(contents))
-        try:
-            vectors = self.embedding_model.embed_documents(contents)
-        except Exception as exc:
-            logger.error(
-                "Embedding generation failed for collection '%s': %s",
-                self.collection_name, exc, exc_info=True,
-            )
-            raise EmbeddingError(
-                f"Cannot generate embeddings for collection '{self.collection_name}': {exc}"
-            ) from exc
+        for batch_start in range(0, total, UPSERT_BATCH):
+            batch = texts[batch_start: batch_start + UPSERT_BATCH]
 
-        logger.info("Generated %d embedding(s).", len(vectors))
-
-        # Safety check — vector dimension must match collection config
-        if vectors and len(vectors[0]) != self.vector_size:
-            raise EmbeddingDimensionMismatchError(
-                f"Embedding dimension mismatch for collection '{self.collection_name}': "
-                f"expected {self.vector_size}, got {len(vectors[0])}."
+            logger.info(
+                "Upserting chunks %d–%d of %d…",
+                batch_start + 1,
+                min(batch_start + UPSERT_BATCH, total),
+                total,
             )
 
-        # Build points
-        points = [
-            PointStruct(
-                id=id_,
-                vector=vec,
-                payload={
-                    "page_content": text.page_content,
-                    "metadata": text.metadata,
-                },
-            )
-            for id_, vec, text in zip(ids, vectors, texts)
-        ]
-
-        # Upsert into Qdrant in batches
-        batch_size = 100
-        total_batches = (len(points) + batch_size - 1) // batch_size
-        for batch_idx, i in enumerate(range(0, len(points), batch_size), start=1):
-            batch = points[i : i + batch_size]
-            logger.debug(
-                "Upserting batch %d/%d (%d points) into '%s'...",
-                batch_idx, total_batches, len(batch), self.collection_name,
-            )
-            try:
-                self.client.upsert(
-                    collection_name=self.collection_name,
-                    points=batch,
+            points = [
+                PointStruct(
+                    id=str(uuid4()),
+                    # QdrantDocument tells Qdrant to embed this text server-side
+                    vector=QdrantDocument(
+                        text=doc.page_content,
+                        model=self.inference_model,
+                    ),
+                    payload={
+                        "page_content": doc.page_content,
+                        "metadata": doc.metadata,
+                    },
                 )
-            except Exception as exc:
-                logger.error(
-                    "Upsert failed for batch %d/%d in collection '%s': %s",
-                    batch_idx, total_batches, self.collection_name, exc, exc_info=True,
-                )
-                raise VectorStoreError(
-                    f"Upsert failed (batch {batch_idx}/{total_batches}) "
-                    f"for collection '{self.collection_name}': {exc}"
-                ) from exc
+                for doc in batch
+            ]
 
-        logger.info("Indexing completed successfully for collection '%s'.", self.collection_name)
-
-        try:
-            count = self.client.count(collection_name=self.collection_name)
-            logger.info("Total vectors in '%s': %s", self.collection_name, count)
-        except Exception as exc:
-            # Non-fatal — just log the warning
-            logger.warning(
-                "Could not fetch vector count for '%s' after indexing: %s",
-                self.collection_name, exc,
+            self.client.upsert(
+                collection_name=self.collection_name,
+                points=points,
             )
 
+        logger.info("Indexing completed successfully.")
+
+        # Debug count
+        count = self.client.count(collection_name=self.collection_name)
+        logger.info("Total vectors in '%s': %s", self.collection_name, count)
+
+    # ---------------------------
+    # 🔍 SEARCH
+    # ---------------------------
     def search(self, query: str, limit: int = 5) -> str:
-        """Embed a query and return the top matching law extracts as a formatted string.
+        logger.info("☁️  [Qdrant Cloud DB] SEARCH INITIATED | Collection: %s | Query: '%s' | Limit: %d", self.collection_name, query, limit)
 
         Returns a safe fallback string on error so LangChain tools degrade gracefully
         rather than crashing the agent mid-stream.
         """
         if not query.strip():
-            logger.warning("search() called with empty query for collection '%s'.", self.collection_name)
+            logger.warning("☁️  [Qdrant Cloud DB] Empty query provided.")
             return "Empty query."
 
-        # 🔥 Embed query
-        query_vector = self.embedding_model.embed_query(query)
-
-        # 🔥 Search Qdrant
+        # Use Qdrant server-side inference for the query vector too
         results = self.client.query_points(
             collection_name=self.collection_name,
-            query=query_vector,
+            query=QdrantDocument(
+                text=query,
+                model=self.inference_model,
+            ),
             limit=limit,
             with_payload=True,
         ).points
-        logger.info("Found %d results", len(results))
+
+        logger.info("☁️  [Qdrant Cloud DB] SEARCH RESULTS FOUND: %d", len(results))
 
         # ❌ No results
         if not results:
+            logger.warning("No relevant legal documents found in collection: %s", self.collection_name)
             return "No relevant legal documents found."
 
-        # Format results for the LLM
+        # ✅ Format for LLM
         formatted_results = []
         for i, r in enumerate(results):
             content = r.payload.get("page_content", "")
             metadata = r.payload.get("metadata", {})
 
             preview = content[:100].replace("\n", " ")
-            logger.debug("Result %d | score=%.4f | %s", i, r.score, preview)
+            
+            logger.debug(
+                "Result %d | score=%.4f | Preview: %s | Metadata: %s",
+                i, r.score, preview, metadata,
+            )
 
             formatted_results.append(
                 f"LAW EXTRACT:\n{content}\n\nREFERENCE:\n{metadata}"

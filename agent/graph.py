@@ -40,11 +40,16 @@ def planner_node(state: AgentState) -> dict:
     messages = state.get("messages", [])
 
     prompt = list(messages)
+    
+    # Log user input
+    for i, m in enumerate(prompt):
+        if getattr(m, "type", "") == "human" or type(m).__name__ == "HumanMessage":
+            logger.info("planner_node() — User Input: %s", getattr(m, "content", ""))
 
     # We use LLM without bound tools to avoid the planner attempting tool calls
     plan_response = planner_agent.invoke({"messages": prompt})
     final_plan_msg = plan_response["messages"][-1]
-    logger.debug("planner_node() — plan generated (%d chars)", len(final_plan_msg.content))
+    logger.info("planner_node() — plan generated:\n%s", final_plan_msg.content)
 
     return {"plan": final_plan_msg.content}
 
@@ -53,11 +58,25 @@ def retriever_node(state: AgentState):
     logger.debug("retriever_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
+    
+    logger.debug("[retriever_node] INPUT PROMPT:")
+    for m in prompt:
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
+
     response = rectrival_agent.invoke({"messages": prompt})
+    
     # Since rectrival_agent is a compiled graph, its output is a state dict with history of messages
     # We yield the new messages added by the sub-agent
     new_messages = response["messages"][len(prompt):]
-    logger.debug("retriever_node() — response generated, returning %d new message(s)", len(new_messages))
+    logger.info("retriever_node() — response generated, returning %d new message(s)", len(new_messages))
+    
+    logger.debug("[retriever_node] OUTPUT NEW MESSAGES (%d):", len(new_messages))
+    for m in new_messages:
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
+    
+    for i, m in enumerate(new_messages):
+        # We can log the content of the new messages which typically includes tool calls/outputs
+        logger.info("retriever_node() — New Message %d: type=%s, content=%s", i, type(m).__name__, getattr(m, 'content', ''))
 
     return {"messages": new_messages}
 
@@ -74,7 +93,7 @@ def generator_node(state: AgentState):
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
     final_response_msg = final_response_state["messages"][-1]
-    logger.info("generator_node() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
+    logger.info("generator_node() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
 
@@ -93,7 +112,7 @@ def generator_node_reasonor(state: AgentState):
     final_response_state = response_agent_reasonor.invoke({"messages": prompt})
     final_response_msg = final_response_state["messages"][-1]
     
-    logger.info("generator_node_reasonor() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
+    logger.info("generator_node_reasonor() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
 
@@ -112,7 +131,8 @@ def generator_node_pro(state: AgentState):
     final_response_state = pro_response_agent.invoke({"messages": prompt})
     final_response_msg = final_response_state["messages"][-1]
 
-    logger.info("generator_node_pro() — final response generated (%d chars)", len(getattr(final_response_msg, 'content', '')))
+    logger.info("generator_node_pro() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
+
     return {"messages": [final_response_msg]}
     
 
@@ -141,68 +161,43 @@ def _pro_planner_node(state: AgentState):
     """Pro-plan planner node — uses deepseek_pro_llm (higher token ceiling)."""
     logger.debug("_pro_planner_node() — entry")
     messages = state.get("messages", [])
-    t0 = time.monotonic()
-    try:
-        plan_response = pro_planner_agent.invoke({"messages": list(messages)})
-        final_plan_msg = plan_response["messages"][-1]
-        elapsed_ms = (time.monotonic() - t0) * 1000
-        logger.debug(
-            "_pro_planner_node() — plan generated (chars=%d, elapsed=%.1fms)",
-            len(final_plan_msg.content), elapsed_ms,
-        )
-        return {"plan": final_plan_msg.content}
-    except Exception as exc:
-        elapsed_ms = (time.monotonic() - t0) * 1000
-        logger.error(
-            "_pro_planner_node() FAILED after %.1fms — exception_type=%s: %s",
-            elapsed_ms, type(exc).__name__, exc, exc_info=True,
-        )
-        raise AgentError(f"Pro planner node error: {exc}") from exc
+    prompt = list(messages)
+    
+    # Log user input
+    for i, m in enumerate(prompt):
+        if getattr(m, "type", "") == "human" or type(m).__name__ == "HumanMessage":
+            logger.info("_pro_planner_node() — User Input: %s", getattr(m, "content", ""))
+
+    plan_response = pro_planner_agent.invoke({"messages": prompt})
+    final_plan_msg = plan_response["messages"][-1]
+    logger.info("_pro_planner_node() — plan generated:\n%s", final_plan_msg.content)
+
+    return {"plan": final_plan_msg.content}
 
 
-def _pro_retriever_node(state: AgentState) -> dict:
+def _pro_retriever_node(state: AgentState):
     """Pro-plan retriever node — uses deepseek_pro_llm (higher token ceiling)."""
     logger.debug("_pro_retriever_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
-    t0 = time.monotonic()
-    try:
-        response = pro_rectrival_agent.invoke({"messages": prompt})
-        new_messages = response["messages"][len(prompt):]
-        elapsed_ms = (time.monotonic() - t0) * 1000
-        logger.debug(
-            "_pro_retriever_node() — done (new_messages=%d, elapsed=%.1fms)",
-            len(new_messages), elapsed_ms,
-        )
-        return {"messages": new_messages}
-    except Exception as exc:
-        elapsed_ms = (time.monotonic() - t0) * 1000
-        logger.error(
-            "_pro_retriever_node() FAILED after %.1fms — exception_type=%s: %s",
-            elapsed_ms, type(exc).__name__, exc, exc_info=True,
-        )
-        raise AgentError(f"Pro retriever node error: {exc}") from exc
+    
+    logger.debug("🔍 [_pro_retriever_node] INPUT PROMPT:")
+    for m in prompt:
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
 
+    response = pro_rectrival_agent.invoke({"messages": prompt})
+    new_messages = response["messages"][len(prompt):]
+    logger.info("_pro_retriever_node() — response generated, returning %d new message(s)", len(new_messages))
+    
+    logger.debug("✅ [_pro_retriever_node] OUTPUT NEW MESSAGES (%d):", len(new_messages))
+    for m in new_messages:
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
 
-# ── Graph builders ────────────────────────────────────────────────────────────
+    for i, m in enumerate(new_messages):
+        # We can log the content of the new messages which typically includes tool calls/outputs
+        logger.info("_pro_retriever_node() — New Message %d: type=%s, content=%s", i, type(m).__name__, getattr(m, 'content', ''))
 
-def buildStanderdGraph():
-    """Build and compile the standard (free-tier) LangGraph workflow."""
-    try:
-        stdworkflow = StateGraph(AgentState)
-        stdworkflow.add_node("planner",   planner_node)
-        stdworkflow.add_node("retriever", retriever_node)
-        stdworkflow.add_node("generator", generator_node)
-        stdworkflow.add_edge(START, "planner")
-        stdworkflow.add_edge("planner",   "retriever")
-        stdworkflow.add_edge("retriever", "generator")
-        stdworkflow.add_edge("generator", END)
-        graph = stdworkflow.compile(checkpointer=MemorySaver())
-        logger.info("Standard graph compiled successfully.")
-        return graph
-    except Exception as exc:
-        logger.error("Failed to compile standard graph: %s", exc, exc_info=True)
-        raise AgentInitialisationError(f"Cannot compile standard graph: {exc}") from exc
+    return {"messages": new_messages}
 
 
 def buildProGraph():

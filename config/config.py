@@ -9,7 +9,7 @@ load_dotenv()
 
 # Qdrant Configuration
 CLUSTERENDPOINT = os.getenv("CLUSTERENDPOINT")
-QDRANT_URL = CLUSTERENDPOINT if CLUSTERENDPOINT else os.getenv("QDRANT_URL")
+QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 CONSTITUTION_COLLECTION_NAME = os.getenv("CONSTITUTION_COLLECTION_NAME", "sri_lanka_constitution_v1")
@@ -21,10 +21,15 @@ CIVIL_COLLECTION_NAME = os.getenv("CIVIL_COLLECTION_NAME", "sri_lanka_civil_law_
 ROMAN_COLLECTION_NAME = os.getenv("ROMAN_COLLECTION_NAME", "sri_lanka_roman_law_v1")
 PENAL_CODE_COLLECTION_NAME = os.getenv("PENAL_CODE_COLLECTION_NAME", "sri_lanka_pannal_code_v1")
 EVIDENCE_COLLECTION_NAME = os.getenv("EVIDANCE_COLLECTION", "sri_lanka_evidence_law_v1")
-VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 3072))
+# Vector size must match the Qdrant Inference model dimensionality:
+# - sentence-transformers/all-minilm-l6-v2  → 384 (FREE, server-side)
+# - intfloat/multilingual-e5-small          → 384 (FREE, server-side)
+# - models/gemini-embedding-001             → 768 or 3072 (Google API, rate-limited)
+VECTOR_SIZE = int(os.getenv("VECTOR_SIZE", 384))
 
-# Embedding Configuration
-EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "models/gemini-embedding-001")
+# Embedding Configuration (DEPRECATED — embeddings are now handled server-side by Qdrant Inference)
+# Kept for backwards compatibility only; not used by vectoring.py anymore.
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "sentence-transformers/all-minilm-l6-v2")
 DEVICE = os.getenv("DEVICE")
 
 # Text Splitting Configuration
