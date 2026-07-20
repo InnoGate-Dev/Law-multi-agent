@@ -397,16 +397,60 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                         last_msg = updates["messages"][-1]
                         raw_content = getattr(last_msg, "content", "")
 
-                        # AIMessage.content can be a plain string OR a list of
-                        # content blocks (e.g. [{"type": "text", "text": "..."}]).
-                        # Normalise to a plain string so the frontend can render it.
+                        # Diagnostic log — helps identify production content format issues
+                        logger.info(
+                            "generator raw_content — session=%s type=%s preview=%r",
+                            session_id,
+                            type(raw_content).__name__,
+                            (str(raw_content)[:200] if raw_content else ""),
+                        )
+
+                        # AIMessage.content can be:
+                        #   1. A plain string → use as-is.
+                        #   2. A list of content blocks (e.g. DeepSeek Reasoner returns
+                        #      [{"type": "thinking", "thinking": "..."}, {"type": "text", "text": "..."}]).
+                        #      We ONLY want "text" blocks — "thinking"/"reasoning_content"
+                        #      blocks must be filtered out or they appear as raw JSON in the chat UI.
+                        #   3. A JSON-serialised string (some LangChain agent wrappers) →
+                        #      try to parse and extract the "output" or "text" key.
                         if isinstance(raw_content, list):
-                            content = "".join(
-                                block.get("text", "") if isinstance(block, dict) else str(block)
-                                for block in raw_content
-                            )
+                            text_parts = []
+                            for block in raw_content:
+                                if isinstance(block, dict):
+                                    block_type = block.get("type", "")
+                                    # Only include actual text content, skip thinking/reasoning blocks
+                                    if block_type == "text":
+                                        text_parts.append(block.get("text", ""))
+                                    elif block_type not in ("thinking", "reasoning_content"):
+                                        # Unknown block type — try to extract any text value
+                                        text_parts.append(block.get("text", block.get("content", "")))
+                                else:
+                                    text_parts.append(str(block))
+                            content = "".join(text_parts)
+                        elif isinstance(raw_content, str):
+                            # Guard: detect if the string is accidentally JSON (e.g. from
+                            # some LangChain agent wrappers that serialise the full agent output)
+                            stripped = raw_content.strip()
+                            if stripped.startswith("{") or stripped.startswith("["):
+                                try:
+                                    parsed = json.loads(stripped)
+                                    if isinstance(parsed, dict):
+                                        # Try common keys used by LangChain agent outputs
+                                        content = (
+                                            parsed.get("output")
+                                            or parsed.get("text")
+                                            or parsed.get("answer")
+                                            or parsed.get("content")
+                                            or raw_content  # Fallback: use as-is
+                                        )
+                                    else:
+                                        content = raw_content
+                                except json.JSONDecodeError:
+                                    content = raw_content
+                            else:
+                                content = raw_content
                         else:
-                            content = raw_content
+                            content = str(raw_content) if raw_content else ""
 
                         if content:
                             logger.info(
