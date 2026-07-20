@@ -191,10 +191,6 @@ class VectorStore:
     # ---------------------------
     def search(self, query: str, limit: int = 5) -> str:
         logger.info("☁️  [Qdrant Cloud DB] SEARCH INITIATED | Collection: %s | Query: '%s' | Limit: %d", self.collection_name, query, limit)
-
-        Returns a safe fallback string on error so LangChain tools degrade gracefully
-        rather than crashing the agent mid-stream.
-        """
         if not query.strip():
             logger.warning("☁️  [Qdrant Cloud DB] Empty query provided.")
             return "Empty query."
