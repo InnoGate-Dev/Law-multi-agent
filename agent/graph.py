@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 
 # Add the project root to sys.path to allow importing sibling modules like 'core', 'tool', etc.
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -14,6 +15,8 @@ from langgraph.checkpoint.memory import MemorySaver
 
 from core import llm
 from core.logger import get_logger
+from core.exceptions import AgentError, AgentInitialisationError
+from response.answer_responce_model import AnswerOutput
 
 from agent.agent import (
     planner_agent, rectrival_agent, response_agent,
@@ -24,13 +27,15 @@ from prompt import ANSWER_AGENT_PROMPT
 logger = get_logger(__name__)
 
 
-
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
     plan: str
 
 
-def planner_node(state: AgentState):
+# ── Node functions ────────────────────────────────────────────────────────────
+
+def planner_node(state: AgentState) -> dict:
+    """Standard planner node — builds a retrieval plan from the user message."""
     logger.debug("planner_node() — entry")
     messages = state.get("messages", [])
 
@@ -198,36 +203,44 @@ def _pro_retriever_node(state: AgentState):
 def buildProGraph():
     """Pro-plan workflow (reasoning OFF): all nodes use pro-tier token limits
     but keep the standard deepseek-chat model — faster and cheaper than the reasoner."""
-    proworkflow = StateGraph(AgentState)
-    proworkflow.add_node("planner",   _pro_planner_node)
-    proworkflow.add_node("retriever", _pro_retriever_node)
-    proworkflow.add_node("generator", generator_node_pro)
-
-    proworkflow.add_edge(START, "planner")
-    proworkflow.add_edge("planner",   "retriever")
-    proworkflow.add_edge("retriever", "generator")
-    proworkflow.add_edge("generator", END)
-
-    return proworkflow.compile(checkpointer=MemorySaver())
+    try:
+        proworkflow = StateGraph(AgentState)
+        proworkflow.add_node("planner",   _pro_planner_node)
+        proworkflow.add_node("retriever", _pro_retriever_node)
+        proworkflow.add_node("generator", generator_node_pro)
+        proworkflow.add_edge(START, "planner")
+        proworkflow.add_edge("planner",   "retriever")
+        proworkflow.add_edge("retriever", "generator")
+        proworkflow.add_edge("generator", END)
+        graph = proworkflow.compile(checkpointer=MemorySaver())
+        logger.info("Pro graph compiled successfully.")
+        return graph
+    except Exception as exc:
+        logger.error("Failed to compile pro graph: %s", exc, exc_info=True)
+        raise AgentInitialisationError(f"Cannot compile pro graph: {exc}") from exc
 
 
 def buildReasonerGraph():
     """Pro-plan workflow with reasoning ON: the generator uses deepseek-reasoner.
     Only activated when the user explicitly enables the reasoning toggle."""
-    proworkflow = StateGraph(AgentState)
-    proworkflow.add_node("planner",   _pro_planner_node)
-    proworkflow.add_node("retriever", _pro_retriever_node)
-    proworkflow.add_node("generator", generator_node_reasonor)
+    try:
+        proworkflow = StateGraph(AgentState)
+        proworkflow.add_node("planner",   _pro_planner_node)
+        proworkflow.add_node("retriever", _pro_retriever_node)
+        proworkflow.add_node("generator", generator_node_reasonor)
+        proworkflow.add_edge(START, "planner")
+        proworkflow.add_edge("planner",   "retriever")
+        proworkflow.add_edge("retriever", "generator")
+        proworkflow.add_edge("generator", END)
+        graph = proworkflow.compile(checkpointer=MemorySaver())
+        logger.info("Reasoner graph compiled successfully.")
+        return graph
+    except Exception as exc:
+        logger.error("Failed to compile reasoner graph: %s", exc, exc_info=True)
+        raise AgentInitialisationError(f"Cannot compile reasoner graph: {exc}") from exc
 
-    proworkflow.add_edge(START, "planner")
-    proworkflow.add_edge("planner",   "retriever")
-    proworkflow.add_edge("retriever", "generator")
-    proworkflow.add_edge("generator", END)
 
-    return proworkflow.compile(checkpointer=MemorySaver())
-
-
-# Instantiate the three graphs
-std_agent         = buildStanderdGraph()   # Free / standard plan
-pro_agent         = buildProGraph()         # Pro plan, reasoning OFF
-pro_reasoner_agent = buildReasonerGraph()   # Pro plan, reasoning ON
+# ── Instantiate the three graphs ──────────────────────────────────────────────
+std_agent          = buildStanderdGraph()   # Free / standard plan
+pro_agent          = buildProGraph()         # Pro plan, reasoning OFF
+pro_reasoner_agent = buildReasonerGraph()    # Pro plan, reasoning ON
