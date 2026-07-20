@@ -24,6 +24,9 @@ import jwt
 from fastapi import Request, HTTPException
 
 from config import AGENT_JWT_SECRET
+from core.logger import get_logger
+
+logger = get_logger(__name__)
 
 # Valid subscription types recognised by the system
 VALID_SUBSCRIPTION_TYPES = {"free", "pro-individual", "pro-team"}
@@ -48,6 +51,10 @@ def verify_agent_token(request: Request) -> dict:
     auth_header: str = request.headers.get("Authorization", "")
 
     if not auth_header.startswith("Bearer "):
+        logger.warning(
+            "Auth failed — missing/malformed Authorization header | path=%s",
+            request.url.path,
+        )
         raise HTTPException(
             status_code=401,
             detail="Missing or invalid Authorization header. Expected: Bearer <token>"
@@ -56,10 +63,12 @@ def verify_agent_token(request: Request) -> dict:
     token = auth_header[7:].strip()
 
     if not token:
+        logger.warning("Auth failed — empty bearer token | path=%s", request.url.path)
         raise HTTPException(status_code=401, detail="Empty bearer token")
 
     if not AGENT_JWT_SECRET:
         # Server is misconfigured — fail closed
+        logger.error("AGENT_JWT_SECRET is not configured — rejecting all auth requests.")
         raise HTTPException(
             status_code=500,
             detail="Server JWT secret not configured"
@@ -73,17 +82,27 @@ def verify_agent_token(request: Request) -> dict:
             options={"require": ["exp", "userId", "subscriptionType"]},
         )
     except jwt.ExpiredSignatureError:
+        logger.warning("Auth failed — expired token | path=%s", request.url.path)
         raise HTTPException(status_code=401, detail="Token has expired")
     except jwt.InvalidTokenError as exc:
+        logger.warning("Auth failed — invalid token | path=%s | reason=%s", request.url.path, exc)
         raise HTTPException(status_code=401, detail=f"Invalid token: {exc}")
 
     sub_type = payload.get("subscriptionType", "")
     if sub_type not in VALID_SUBSCRIPTION_TYPES:
+        logger.warning(
+            "Auth failed — unknown subscription type '%s' | user=%s | path=%s",
+            sub_type, payload.get("userId"), request.url.path,
+        )
         raise HTTPException(
             status_code=403,
             detail=f"Unknown subscription type in token: '{sub_type}'"
         )
 
+    logger.debug(
+        "Auth OK — user=%s plan=%s | path=%s",
+        payload.get("userId"), sub_type, request.url.path,
+    )
     return payload
 
 
@@ -96,6 +115,10 @@ def require_pro(payload: dict) -> None:
     """
     sub_type: str = payload.get("subscriptionType", "free")
     if sub_type not in PRO_SUBSCRIPTION_TYPES:
+        logger.warning(
+            "Pro gate rejected — user=%s plan='%s'",
+            payload.get("userId"), sub_type,
+        )
         raise HTTPException(
             status_code=403,
             detail=(
