@@ -54,11 +54,9 @@ def retriever_node(state: AgentState):
     messages = state.get("messages", [])
     prompt = list(messages)
     
-    print("\n" + "="*50)
-    print("[retriever_node] INPUT PROMPT:")
+    logger.debug("[retriever_node] INPUT PROMPT:")
     for m in prompt:
-        print(f"  [{getattr(m, 'type', type(m).__name__)}]: {getattr(m, 'content', '')}")
-    print("="*50 + "\n")
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
 
     response = rectrival_agent.invoke({"messages": prompt})
     
@@ -67,11 +65,9 @@ def retriever_node(state: AgentState):
     new_messages = response["messages"][len(prompt):]
     logger.info("retriever_node() — response generated, returning %d new message(s)", len(new_messages))
     
-    print("\n" + "="*50)
-    print(f"[retriever_node] OUTPUT NEW MESSAGES ({len(new_messages)}):")
+    logger.debug("[retriever_node] OUTPUT NEW MESSAGES (%d):", len(new_messages))
     for m in new_messages:
-        print(f"  [{getattr(m, 'type', type(m).__name__)}]: {getattr(m, 'content', '')}")
-    print("="*50 + "\n")
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
     
     for i, m in enumerate(new_messages):
         # We can log the content of the new messages which typically includes tool calls/outputs
@@ -180,21 +176,17 @@ def _pro_retriever_node(state: AgentState):
     messages = state.get("messages", [])
     prompt = list(messages)
     
-    print("\n" + "="*50)
-    print("🔍 [_pro_retriever_node] INPUT PROMPT:")
+    logger.debug("🔍 [_pro_retriever_node] INPUT PROMPT:")
     for m in prompt:
-        print(f"  [{getattr(m, 'type', type(m).__name__)}]: {getattr(m, 'content', '')}")
-    print("="*50 + "\n")
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
 
     response = pro_rectrival_agent.invoke({"messages": prompt})
     new_messages = response["messages"][len(prompt):]
     logger.info("_pro_retriever_node() — response generated, returning %d new message(s)", len(new_messages))
     
-    print("\n" + "="*50)
-    print(f"✅ [_pro_retriever_node] OUTPUT NEW MESSAGES ({len(new_messages)}):")
+    logger.debug("✅ [_pro_retriever_node] OUTPUT NEW MESSAGES (%d):", len(new_messages))
     for m in new_messages:
-        print(f"  [{getattr(m, 'type', type(m).__name__)}]: {getattr(m, 'content', '')}")
-    print("="*50 + "\n")
+        logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
 
     for i, m in enumerate(new_messages):
         # We can log the content of the new messages which typically includes tool calls/outputs
