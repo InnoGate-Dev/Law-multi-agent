@@ -15,6 +15,13 @@ from qdrant_client.models import (
 
 from config import config
 from core.logger import get_logger
+from core.exceptions import (
+    VectorStoreError,
+    CollectionCreationError,
+    EmbeddingError,
+    EmbeddingDimensionMismatchError,
+    DocumentLoadError,
+)
 
 import socket
 
@@ -40,7 +47,14 @@ _qdrant_client: Optional["QdrantClient"] = None
 
 
 def _get_qdrant_client() -> "QdrantClient":
-    """Return the shared QdrantClient, creating it on first call."""
+    """Return the shared QdrantClient, creating it on first call.
+
+    When QDRANT_API_KEY is set in config the client authenticates with Qdrant;
+    otherwise it connects without authentication (safe for Docker-internal usage).
+
+    Raises:
+        VectorStoreError: If the Qdrant client cannot be created.
+    """
     global _qdrant_client
     if _qdrant_client is None:
         logger.info(
@@ -81,17 +95,22 @@ class VectorStore:
 
         self._ensure_collection_exists()
 
-    def _ensure_collection_exists(self):
-        if not self.client.collection_exists(self.collection_name):
-            logger.info("Creating collection '%s'...", self.collection_name)
+    def _ensure_collection_exists(self) -> None:
+        """Create the Qdrant collection if it does not already exist.
 
-            self.client.create_collection(
-                collection_name=self.collection_name,
-                vectors_config=VectorParams(
-                    size=self.vector_size,
-                    distance=Distance.COSINE,
-                ),
+        Raises:
+            CollectionCreationError: If the collection cannot be created.
+        """
+        try:
+            exists = self.client.collection_exists(self.collection_name)
+        except Exception as exc:
+            logger.error(
+                "Failed to check existence of collection '%s': %s",
+                self.collection_name, exc, exc_info=True,
             )
+            raise VectorStoreError(
+                f"Cannot check existence of collection '{self.collection_name}': {exc}"
+            ) from exc
 
             logger.info("Collection '%s' created successfully.", self.collection_name)
         else:
@@ -121,7 +140,7 @@ class VectorStore:
         No Google API calls — no rate limits, no daily quotas.
         """
         if not texts:
-            logger.warning("No texts to index.")
+            logger.warning("index_documents() called with empty text list — nothing to index.")
             return
 
         logger.info("Indexing %d chunks via Qdrant Inference (%s)…", len(texts), self.inference_model)
@@ -172,7 +191,6 @@ class VectorStore:
     # ---------------------------
     def search(self, query: str, limit: int = 5) -> str:
         logger.info("☁️  [Qdrant Cloud DB] SEARCH INITIATED | Collection: %s | Query: '%s' | Limit: %d", self.collection_name, query, limit)
-
         if not query.strip():
             logger.warning("☁️  [Qdrant Cloud DB] Empty query provided.")
             return "Empty query."
@@ -197,7 +215,6 @@ class VectorStore:
 
         # ✅ Format for LLM
         formatted_results = []
-
         for i, r in enumerate(results):
             content = r.payload.get("page_content", "")
             metadata = r.payload.get("metadata", {})
@@ -214,7 +231,8 @@ class VectorStore:
             )
 
         final_output = "\n\n---\n\n".join(formatted_results)
-
-        logger.debug("Final formatted output length: %d chars", len(final_output))
-
+        logger.debug(
+            "Formatted search output for '%s': %d char(s).",
+            self.collection_name, len(final_output),
+        )
         return final_output
