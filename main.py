@@ -336,53 +336,49 @@ async def chat_setup(request: Request, body: ChatRequest):
     return {"status": "success", "session_id": body.session_id}
 
 
-@app.post("/api/reasonorchat")
-async def chat_setup_reasonor(request: Request, body: ChatRequest):
-    """
-    Pro-only reasoning chat setup.
-    Validates the Agent JWT and enforces pro-tier subscription.
-    """
-    # ── JWT authentication + pro gate ──────────────────────────────────────
-    payload = verify_agent_token(request)
-    require_pro(payload)  # raises 403 for free tier
+# @app.post("/api/reasonorchat")
+# async def chat_setup_reasonor(request: Request, body: ChatRequest):
+#     """
+#     Pro-only reasoning chat setup.
+#     Validates the Agent JWT and enforces pro-tier subscription.
+#     """
+#     # ── JWT authentication + pro gate ──────────────────────────────────────
+#     payload = verify_agent_token(request)
+#     require_pro(payload)  # raises 403 for free tier
 
-    logger.info(
-        "Pro/reasoner chat request — user=%s plan=%s session=%s",
-        payload.get("userId"), payload.get("subscriptionType"), body.session_id,
-    )
+#     logger.info(
+#         "Pro/reasoner chat request — user=%s plan=%s session=%s",
+#         payload.get("userId"), payload.get("subscriptionType"), body.session_id
+#     )
 
-    # PRO_ALLOW_REASONING is always True but kept explicit for clarity
-    if not PRO_ALLOW_REASONING:
-        raise HTTPException(
-            status_code=403,
-            detail="Reasoning workflow is currently disabled.",
-        )
+#     # PRO_ALLOW_REASONING is always True but kept explicit for clarity
+#     if not PRO_ALLOW_REASONING:
+#         raise HTTPException(
+#             status_code=403,
+#             detail="Reasoning workflow is currently disabled."
+#         )
 
-    chat_data = body.model_dump()
-    chat_data["reasoning"] = True          # Force reasoning for this endpoint
-    chat_data["token_limits"] = get_token_limits(payload)
-    chat_data["subscription_type"] = payload.get("subscriptionType", "free")
+#     chat_data = body.model_dump()
+#     chat_data["reasoning"] = True          # Force reasoning for this endpoint
+#     chat_data["token_limits"] = get_token_limits(payload)
+#     # Store subscription type so the stream handler can pick the right graph
+#     chat_data["subscription_type"] = payload.get("subscriptionType", "free")
 
-    # ── Input length guard ───────────────────────────────────────────────────
-    estimated_input_tokens = len(body.message) // 4 + 1
-    max_input = chat_data["token_limits"]["max_input_tokens"]
-    if estimated_input_tokens > max_input:
-        logger.warning(
-            "Input too long (reasoner) — user=%s session=%s estimated=%d max=%d",
-            payload.get("userId"), body.session_id, estimated_input_tokens, max_input,
-        )
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"Message too long. Your plan allows up to {max_input} input tokens "
-                f"(~{max_input * 4} characters). "
-                f"Estimated: {estimated_input_tokens} tokens."
-            ),
-        )
+#     # ── Input length guard ───────────────────────────────────────────────────
+#     estimated_input_tokens = len(body.message) // 4 + 1
+#     max_input = chat_data["token_limits"]["max_input_tokens"]
+#     if estimated_input_tokens > max_input:
+#         raise HTTPException(
+#             status_code=400,
+#             detail=(
+#                 f"Message too long. Your plan allows up to {max_input} input tokens "
+#                 f"(~{max_input * 4} characters). "
+#                 f"Estimated: {estimated_input_tokens} tokens."
+#             )
+#         )
 
-    pending_chats[body.session_id] = chat_data
-    logger.debug("Reasoner chat data stored for session %s", body.session_id)
-    return {"status": "success", "session_id": body.session_id}
+#     pending_chats[body.session_id] = chat_data
+#     return {"status": "success", "session_id": body.session_id}
 
 
 # ── Stream endpoints ──────────────────────────────────────────────────────────
@@ -397,10 +393,10 @@ async def chat_stream_std(session_id: str):
     """Explicit standard stream endpoint."""
     return await handle_chat_stream(session_id, force_reasoning=False)
 
-@app.get("/api/chat/pro/{session_id}/stream")
-async def chat_stream_pro(session_id: str):
-    """Explicit pro/reasoner stream endpoint."""
-    return await handle_chat_stream(session_id, force_reasoning=True)
+# @app.get("/api/chat/pro/{session_id}/stream")
+# async def chat_stream_pro(session_id: str):
+#     """Explicit pro/reasoner stream endpoint."""
+#     return await handle_chat_stream(session_id, force_reasoning=True)
 
 
 async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = None):
