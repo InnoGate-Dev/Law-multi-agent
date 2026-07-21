@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from enum import Enum
@@ -43,11 +44,11 @@ class SubAnswer(BaseModel):
 
 class AnswerOutput(BaseModel):
     original_query: str
-    executive_summary: str = Field(
-        ...,
-        description="2-3 sentence summary of the overall answer for quick comprehension"
-    )
-    sub_answers: List[SubAnswer]
+    # executive_summary: str = Field(
+    #     ...,
+    #     description="2-3 sentence summary of the overall answer for quick comprehension"
+    # )
+    # sub_answers: List[SubAnswer]
     cross_domain_notes: Optional[str] = Field(
         default=None,
         description="Notes on interactions between legal domains if relevant"
