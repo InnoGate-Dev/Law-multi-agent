@@ -87,7 +87,7 @@ def normalize_llm_content(content: str) -> str:
     # Executive summary
     summary = parsed.get("executive_summary") or parsed.get("summary") or parsed.get("answer")
     if summary:
-        lines.append(f"## Summary\n\n{summary}\n")
+        lines.append(summary)
 
     # Sub-answers
     sub_answers = parsed.get("sub_answers") or parsed.get("answers") or []
@@ -287,11 +287,11 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
         async def error_gen():
             yield {"data": json.dumps({"type": "error", "content": "Session not found"})}
         return EventSourceResponse(error_gen())
-    
+
     chat_data = pending_chats.pop(session_id)
     message = chat_data["message"]
     history = chat_data["history"]
-    
+
     # Select the correct agent graph:
     #   - reasoning=True  + pro user  → pro_reasoner_agent (deepseek-reasoner)
     #   - reasoning=False + pro user  → pro_agent           (deepseek-pro-chat)
@@ -314,22 +314,22 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
         "Using '%s' workflow for session %s (reasoning=%s, streaming)",
         agent_label, session_id, use_reasoning
     )
-    
+
     async def event_generator():
         thread_id = session_id
         thread_config = {"configurable": {"thread_id": thread_id}}
-        
+
         # Format messages for LangGraph
         messages = []
         if history:
             for msg in history:
                 messages.append({"role": msg["role"], "content": msg["content"]})
-        
+
         messages.append({"role": "user", "content": message})
-        
+
         try:
             logger.info("Starting stream for session %s", session_id)
-            
+
             # Using astream with stream_mode="updates" allows us to see node transitions
             async for event in selected_agent.astream(
                 {"messages": messages},
@@ -343,15 +343,15 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                         "retriever": "Searching verified Sri Lankan statutes...",
                         "generator": "Synthesizing legal advice..."
                     }
-                    
+
                     if node_name in status_map:
                         yield {
                             "data": json.dumps({
-                                "type": "status", 
+                                "type": "status",
                                 "content": status_map[str(node_name)]
                             })
                         }
-                    
+
                     if node_name == "generator" and "messages" in updates:
                         last_msg = updates["messages"][-1]
                         raw_content = getattr(last_msg, "content", "")
@@ -391,7 +391,7 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                             )
                             yield {
                                 "data": json.dumps({
-                                    "type": "token", 
+                                    "type": "token",
                                     "content": content
                                 })
                             }
@@ -406,13 +406,13 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                 "data": json.dumps({"type": "done"})
             }
             logger.info("Stream complete for session %s", session_id)
-                    
+
         except Exception as e:
             logger.error("Error in event_generator for session %s: %s", session_id, e, exc_info=True)
             error_msg = str(e)
             if "429" in error_msg or "ResourceExhausted" in error_msg or "quota" in error_msg.lower() or "rate limit" in error_msg.lower():
                 error_msg = "API Rate limit exceeded. Please wait a moment and try again."
-            
+
             yield {
                 "data": json.dumps({"type": "error", "content": error_msg})
             }
