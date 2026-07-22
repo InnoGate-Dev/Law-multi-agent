@@ -19,7 +19,7 @@ from agent.agent import (
     planner_agent, rectrival_agent, response_agent,
     pro_planner_agent, pro_rectrival_agent, pro_response_agent, response_agent_reasonor,
 )
-from prompt import ANSWER_AGENT_PROMPT
+from core.completion_guard import finalize_generation
 
 logger = get_logger(__name__)
 
@@ -35,7 +35,7 @@ def planner_node(state: AgentState):
     messages = state.get("messages", [])
 
     prompt = list(messages)
-    
+
     # Log user input
     for i, m in enumerate(prompt):
         if getattr(m, "type", "") == "human" or type(m).__name__ == "HumanMessage":
@@ -53,22 +53,22 @@ def retriever_node(state: AgentState):
     logger.debug("retriever_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
-    
+
     logger.debug("[retriever_node] INPUT PROMPT:")
     for m in prompt:
         logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
 
     response = rectrival_agent.invoke({"messages": prompt})
-    
+
     # Since rectrival_agent is a compiled graph, its output is a state dict with history of messages
     # We yield the new messages added by the sub-agent
     new_messages = response["messages"][len(prompt):]
     logger.info("retriever_node() — response generated, returning %d new message(s)", len(new_messages))
-    
+
     logger.debug("[retriever_node] OUTPUT NEW MESSAGES (%d):", len(new_messages))
     for m in new_messages:
         logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
-    
+
     for i, m in enumerate(new_messages):
         # We can log the content of the new messages which typically includes tool calls/outputs
         logger.info("retriever_node() — New Message %d: type=%s, content=%s", i, type(m).__name__, getattr(m, 'content', ''))
@@ -79,7 +79,7 @@ def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
     messages = state.get("messages", [])
     prompt =  list(messages)
-    
+
     logger.debug("generator_node() — sending %d messages to response_agent", len(prompt))
     for i, m in enumerate(prompt):
         logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
@@ -87,7 +87,9 @@ def generator_node(state: AgentState):
     # invoke using response_agent instead of llm directly
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
-    final_response_msg = final_response_state["messages"][-1]
+    final_response_msg = finalize_generation(
+        final_response_state, prompt, model_name="deepseek-chat", continuation_max_tokens=300
+    )
     logger.info("generator_node() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
@@ -99,14 +101,16 @@ def generator_node_reasonor(state: AgentState):
     logger.debug("generator_node_reasonor() — entry")
     messages = state.get("messages", [])
     prompt =  list(messages)
-    
+
     logger.debug("generator_node_reasonor() — sending %d messages to response_agent_reasonor", len(prompt))
     for i, m in enumerate(prompt):
         logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
     final_response_state = response_agent_reasonor.invoke({"messages": prompt})
-    final_response_msg = final_response_state["messages"][-1]
-    
+    final_response_msg = finalize_generation(
+        final_response_state, prompt, model_name="deepseek-reasoner", continuation_max_tokens=450
+    )
+
     logger.info("generator_node_reasonor() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
@@ -124,12 +128,14 @@ def generator_node_pro(state: AgentState):
         logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
     final_response_state = pro_response_agent.invoke({"messages": prompt})
-    final_response_msg = final_response_state["messages"][-1]
+    final_response_msg = finalize_generation(
+        final_response_state, prompt, model_name="deepseek-chat", continuation_max_tokens=400
+    )
 
     logger.info("generator_node_pro() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
-    
+
 
 
 def buildStanderdGraph():
@@ -157,7 +163,7 @@ def _pro_planner_node(state: AgentState):
     logger.debug("_pro_planner_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
-    
+
     # Log user input
     for i, m in enumerate(prompt):
         if getattr(m, "type", "") == "human" or type(m).__name__ == "HumanMessage":
@@ -175,7 +181,7 @@ def _pro_retriever_node(state: AgentState):
     logger.debug("_pro_retriever_node() — entry")
     messages = state.get("messages", [])
     prompt = list(messages)
-    
+
     logger.debug("🔍 [_pro_retriever_node] INPUT PROMPT:")
     for m in prompt:
         logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))
@@ -183,7 +189,7 @@ def _pro_retriever_node(state: AgentState):
     response = pro_rectrival_agent.invoke({"messages": prompt})
     new_messages = response["messages"][len(prompt):]
     logger.info("_pro_retriever_node() — response generated, returning %d new message(s)", len(new_messages))
-    
+
     logger.debug("✅ [_pro_retriever_node] OUTPUT NEW MESSAGES (%d):", len(new_messages))
     for m in new_messages:
         logger.debug("  [%s]: %s", getattr(m, 'type', type(m).__name__), getattr(m, 'content', ''))

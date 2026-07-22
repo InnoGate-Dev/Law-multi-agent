@@ -20,7 +20,13 @@ from tool.rectrive_data import (
 from core.logger import get_logger
 from core.llm import deepseek_llm, deepseek_pro_llm, deepseek_reasonor, deepseek_llm_for_rectrival
 
-from prompt import PLANNER_AGENT_PROMPT, RETRIEVAL_AGENT_PROMPT, ANSWER_AGENT_PROMPT
+from prompt import (
+    PLANNER_AGENT_PROMPT,
+    RETRIEVAL_AGENT_PROMPT,
+    ANSWER_AGENT_PROMPT,
+    # ANSWER_AGENT_PROMPT_PRO,
+    # ANSWER_AGENT_PROMPT_REASONING,
+)
 
 logger = get_logger(__name__)
 

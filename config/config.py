@@ -119,18 +119,38 @@ DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 AGENT_JWT_SECRET = os.getenv("AGENT_JWT_SECRET", "")
 
 # ── Plan-tier token limits ────────────────────────────────────────────────────
+# IMPORTANT — TARGET vs HARD CAP:
+# "_TARGET_OUTPUT_TOKEN" is the length we tell the MODEL to aim for inside the
+# prompt (this is what actually controls your average per-request cost).
+# "_OUTPUT_TOKEN" (no _TARGET) is the hard ceiling passed to the API as
+# `max_tokens` — the point where DeepSeek physically stops generating.
+#
+# These two numbers must NOT be equal. An LLM writing structured markdown
+# (headers, an executive summary, a section per sub-question, citations, a
+# fixed closing disclaimer) cannot hit an exact token count on the way there —
+# it will overshoot the stated target most of the time. If the hard cap equals
+# the target, every overshoot becomes a mid-sentence truncation. Keeping the
+# hard cap ~30-40% above the target gives the model room to actually finish
+# (including the mandatory disclaimer) while the prompt-level target still
+# keeps the *typical* response — and therefore the typical cost — near budget.
+
 # Standard (free) plan
 MAX_FREE_INPUT_TOKEN = int(os.getenv("MAX_FREE_INPUT_TOKEN", 300))
-MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 2048))  # raised: AnswerOutput JSON needs ~1500-2500 tokens
+MAX_FREE_TARGET_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_TARGET_OUTPUT_TOKEN", 650))   # told to the model
+MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 900))                  # hard API cap
 
 # Pro plan
 MAX_PRO_INPUT_TOKEN = int(os.getenv("MAX_PRO_INPUT_TOKEN", 1200))
-MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 4096))   # raised: pro users get richer structured output
+MAX_PRO_TARGET_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_TARGET_OUTPUT_TOKEN", 1800))
+MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 2300))
 
 # Reasoning workflow (pro-only)
+# Note: for deepseek-reasoner, `max_tokens` bounds only the FINAL answer
+# (after its internal chain-of-thought), so it needs the same headroom logic.
 MAX_REASONING_DEPTH = int(os.getenv("MAX_REASONING_DEPTH", 3))
 MAX_REASONING_INPUT_TOKEN = int(os.getenv("MAX_REASONING_INPUT_TOKEN", 1200))
-MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 4096))  # raised to match pro
+MAX_REASONING_TARGET_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_TARGET_OUTPUT_TOKEN", 1500))
+MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 1950))
 
 # ── Plan-tier feature flags ───────────────────────────────────────────────────
 # Standard plan: reasoning workflow is NOT available
