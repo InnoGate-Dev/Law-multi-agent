@@ -19,7 +19,8 @@ from agent.agent import (
     planner_agent, rectrival_agent, response_agent,
     pro_planner_agent, pro_rectrival_agent, pro_response_agent, response_agent_reasonor,
 )
-from prompt import ANSWER_AGENT_PROMPT
+from prompt import ANSWER_AGENT_PROMPT_STD
+from core.completion_guard import finalize_generation
 
 logger = get_logger(__name__)
 
@@ -87,7 +88,9 @@ def generator_node(state: AgentState):
     # invoke using response_agent instead of llm directly
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
-    final_response_msg = final_response_state["messages"][-1]
+    final_response_msg = finalize_generation(
+        final_response_state, prompt, model_name="deepseek-chat", continuation_max_tokens=300
+    )
     logger.info("generator_node() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
@@ -105,8 +108,10 @@ def generator_node_reasonor(state: AgentState):
         logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
     final_response_state = response_agent_reasonor.invoke({"messages": prompt})
-    final_response_msg = final_response_state["messages"][-1]
-    
+    final_response_msg = finalize_generation(
+        final_response_state, prompt, model_name="deepseek-reasoner", continuation_max_tokens=450
+    )
+
     logger.info("generator_node_reasonor() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
     return {"messages": [final_response_msg]}
@@ -124,7 +129,9 @@ def generator_node_pro(state: AgentState):
         logger.debug("  Message %d: role=%s, type=%s, content_len=%d", i, getattr(m, 'role', 'N/A'), type(m).__name__, len(getattr(m, 'content', '')))
 
     final_response_state = pro_response_agent.invoke({"messages": prompt})
-    final_response_msg = final_response_state["messages"][-1]
+    final_response_msg = finalize_generation(
+        final_response_state, prompt, model_name="deepseek-chat", continuation_max_tokens=400
+    )
 
     logger.info("generator_node_pro() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
