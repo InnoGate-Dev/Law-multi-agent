@@ -9,18 +9,26 @@ without silently shipping a cut-off answer, and without paying for a full
 regeneration from scratch.
 
 How it works:
-1. ANSWER_AGENT_PROMPT always requires the fixed disclaimer sentence as the
-   LAST thing in a complete response. That gives us a free, reliable
-   truncation check: if the disclaimer isn't present, the response was cut
-   off — regardless of what the API's `finish_reason` says.
+1. The model never writes the disclaimer itself. Instead, ANSWER_AGENT_PROMPT
+   tells it to write a short, fixed COMPLETION_MARKER as the very last thing
+   once (and only once) the answer is genuinely finished. That's a cheaper and
+   more reliable truncation signal than pattern-matching a disclaimer
+   paragraph the model could paraphrase slightly — if the marker is missing,
+   generation was cut off, full stop.
 2. If it's missing, we resend the exact same conversation to DeepSeek's Chat
    Prefix Completion (beta) endpoint with the partial answer as an
    `assistant` message with `"prefix": True`. DeepSeek continues generating
-   from exactly that point instead of starting over.
+   from exactly that point instead of starting over. This loops (bounded by
+   `max_rounds`) since one continuation round is not always enough to finish.
    Docs: https://api-docs.deepseek.com/guides/chat_prefix_completion
    ("This feature can also be used to concatenate messages that were
    truncated due to reaching the max_tokens limit and resend the request to
    continue the truncated content.")
+3. Once the marker is found (or `max_rounds` is exhausted and we give up
+   anyway), the marker is stripped and the real disclaimer is appended in
+   code — unconditionally. This guarantees the exact, compliant disclaimer
+   text is present on every single response, even in the worst case where
+   generation never fully completes.
 
 Requires the `openai` package (already a transitive dependency of
 langchain-deepseek / langchain-openai; `pip install openai --break-system-packages`
@@ -32,11 +40,9 @@ from langchain_core.messages import BaseMessage, AIMessage
 
 from core.logger import get_logger
 from config import DEEPSEEK_API_KEY
+from prompt.answer_agent_prompt import DISCLAIMER_TEXT, COMPLETION_MARKER
 
 logger = get_logger(__name__)
-
-# Keep this in sync with DISCLAIMER_TEXT in prompt/answer_agent_prompt.py.
-DISCLAIMER_MARKER = "does not constitute professional legal advice"
 
 _beta_client = OpenAI(
     api_key=DEEPSEEK_API_KEY,
@@ -57,9 +63,17 @@ def _lc_messages_to_openai(messages: list[BaseMessage]) -> list[dict]:
 
 
 def is_truncated(message_content: str) -> bool:
-    """A complete answer always ends with the mandatory disclaimer. If it's
-    missing, the response was cut off before finishing."""
-    return DISCLAIMER_MARKER not in (message_content or "")
+    """A complete answer always ends with COMPLETION_MARKER. If it's missing,
+    generation was cut off before finishing."""
+    return COMPLETION_MARKER not in (message_content or "")
+
+
+def _strip_marker_and_add_disclaimer(content: str) -> str:
+    """Remove the internal completion marker (and anything after it, in case
+    of stray trailing text) and append the real disclaimer, verbatim, every
+    time — regardless of whether generation ever actually finished cleanly."""
+    cleaned = content.split(COMPLETION_MARKER)[0].rstrip()
+    return f"{cleaned}\n\n{DISCLAIMER_TEXT}"
 
 
 def complete_truncated_answer(
@@ -67,32 +81,54 @@ def complete_truncated_answer(
     partial_content: str,
     model: str,
     continuation_max_tokens: int = 400,
+    max_rounds: int = 3,
 ) -> str:
     """Continue a truncated answer from exactly where it stopped and return
-    the full stitched-together text. Any failure here is logged and the
-    original partial content is returned unchanged, so a continuation-call
-    problem never breaks the main response path."""
-    try:
-        payload = _lc_messages_to_openai(original_messages)
-        payload.append({"role": "assistant", "content": partial_content, "prefix": True})
+    the full stitched-together text (marker still present if it succeeded).
+    A single continuation call is often not enough — if the model was cut off
+    early (e.g. mid-way through sub-question 2 of 3), 300-400 extra tokens may
+    finish that section but still run out before the marker. So this keeps
+    requesting continuations, each picking up from the latest stitched text,
+    until the marker shows up or `max_rounds` is hit (bounding worst-case
+    cost/latency). Any failure is logged and the best content gathered so far
+    is returned, so a continuation problem never breaks the main response
+    path — the disclaimer will still get appended on top of it regardless."""
+    content = partial_content
 
-        resp = _beta_client.chat.completions.create(
-            model=model,
-            messages=payload,
-            max_tokens=continuation_max_tokens,
-        )
-        continuation = resp.choices[0].message.content or ""
-        logger.warning(
-            "complete_truncated_answer() — original response was truncated; "
-            "continued it via Chat Prefix Completion (+%d chars)",
-            len(continuation),
-        )
-        return partial_content + continuation
-    except Exception:
-        logger.exception(
-            "complete_truncated_answer() — continuation call failed, returning partial content as-is"
-        )
-        return partial_content
+    for round_num in range(1, max_rounds + 1):
+        try:
+            payload = _lc_messages_to_openai(original_messages)
+            payload.append({"role": "assistant", "content": content, "prefix": True})
+
+            resp = _beta_client.chat.completions.create(
+                model=model,
+                messages=payload,
+                max_tokens=continuation_max_tokens,
+            )
+            continuation = resp.choices[0].message.content or ""
+            content += continuation
+            logger.warning(
+                "complete_truncated_answer() — continuation round %d/%d (+%d chars)",
+                round_num, max_rounds, len(continuation),
+            )
+        except Exception:
+            logger.exception(
+                "complete_truncated_answer() — continuation round %d failed, "
+                "returning best content gathered so far",
+                round_num,
+            )
+            return content
+
+        if not is_truncated(content):
+            return content
+
+    logger.error(
+        "complete_truncated_answer() — still truncated after %d continuation round(s); "
+        "shipping best-effort content (disclaimer still guaranteed). Consider raising "
+        "the hard max_tokens cap for this tier, or scaling it by plan complexity.",
+        max_rounds,
+    )
+    return content
 
 
 def finalize_generation(
@@ -100,23 +136,26 @@ def finalize_generation(
     prompt: list[BaseMessage],
     model_name: str,
     continuation_max_tokens: int = 400,
+    max_rounds: int = 3,
 ) -> AIMessage:
-    """Take the raw output of a response_agent.invoke(...) call, check it for
-    truncation, and — if needed — complete it. Always returns a usable,
-    complete AIMessage."""
+    """Take the raw output of a response_agent.invoke(...) call, complete it
+    if it was truncated, then strip the internal marker and append the real
+    disclaimer. Always returns a complete, disclaimer-bearing AIMessage —
+    even in the worst case where the model never emits the marker at all."""
     final_response_msg = agent_response_state["messages"][-1]
     content = getattr(final_response_msg, "content", "") or ""
 
-    if not is_truncated(content):
-        return final_response_msg
+    if is_truncated(content):
+        content = complete_truncated_answer(
+            original_messages=prompt,
+            partial_content=content,
+            model=model_name,
+            continuation_max_tokens=continuation_max_tokens,
+            max_rounds=max_rounds,
+        )
 
-    full_content = complete_truncated_answer(
-        original_messages=prompt,
-        partial_content=content,
-        model=model_name,
-        continuation_max_tokens=continuation_max_tokens,
-    )
+    finished_text = _strip_marker_and_add_disclaimer(content)
     return AIMessage(
-        content=full_content,
+        content=finished_text,
         additional_kwargs=getattr(final_response_msg, "additional_kwargs", {}) or {},
     )
