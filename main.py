@@ -1,11 +1,9 @@
 import uuid
 import json
 import asyncio
-import time
 from typing import List, Optional, Dict
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -13,7 +11,6 @@ from config import config
 from config import STD_ALLOW_REASONING, PRO_ALLOW_REASONING
 from core.logger import get_logger
 from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
-from core.exceptions import LawAgentError, VectorStoreError
 from agent.graph import std_agent, pro_agent, pro_reasoner_agent
 from tool.rectrive_data import get_vector_store
 import re
@@ -90,7 +87,7 @@ def normalize_llm_content(content: str) -> str:
     # Executive summary
     summary = parsed.get("executive_summary") or parsed.get("summary") or parsed.get("answer")
     if summary:
-        lines.append(summary)
+        lines.append(f"## Summary\n\n{summary}\n")
 
     # Sub-answers
     sub_answers = parsed.get("sub_answers") or parsed.get("answers") or []
@@ -128,7 +125,7 @@ def normalize_llm_content(content: str) -> str:
 
 app = FastAPI(title="LawAI API")
 
-# ── CORS ──────────────────────────────────────────────────────────────────────
+# Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -141,75 +138,11 @@ app.add_middleware(
 pending_chats: Dict[str, dict] = {}
 
 
-# ── Request logging middleware ────────────────────────────────────────────────
-
-@app.middleware("http")
-async def request_logging_middleware(request: Request, call_next):
-    """Log every incoming request and its response status + duration."""
-    start = time.monotonic()
-    method = request.method
-    path = request.url.path
-
-    logger.info("→ %s %s", method, path)
-    try:
-        response = await call_next(request)
-    except Exception as exc:
-        elapsed = (time.monotonic() - start) * 1000
-        logger.error(
-            "✗ %s %s — unhandled exception after %.1fms: %s",
-            method, path, elapsed, exc, exc_info=True,
-        )
-        raise
-
-    elapsed = (time.monotonic() - start) * 1000
-    logger.info("← %s %s %d (%.1fms)", method, path, response.status_code, elapsed)
-    return response
-
-
-# ── Global exception handler ──────────────────────────────────────────────────
-
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    """Catch any unhandled exception, log it, and return a structured JSON error."""
-    logger.error(
-        "Unhandled exception on %s %s: %s",
-        request.method, request.url.path, exc, exc_info=True,
-    )
-    return JSONResponse(
-        status_code=500,
-        content={
-            "error": "An unexpected internal server error occurred.",
-            "code": "INTERNAL_SERVER_ERROR",
-        },
-    )
-
-
-@app.exception_handler(LawAgentError)
-async def law_agent_exception_handler(request: Request, exc: LawAgentError):
-    """Convert domain-level LawAgentError into a 503 response."""
-    logger.error(
-        "LawAgentError on %s %s: %s",
-        request.method, request.url.path, exc, exc_info=True,
-    )
-    return JSONResponse(
-        status_code=503,
-        content={
-            "error": str(exc),
-            "code": type(exc).__name__.upper(),
-        },
-    )
-
-
-# ── Startup: pre-warm vector stores ──────────────────────────────────────────
-
 @app.on_event("startup")
 async def prewarm_vector_stores():
     """Pre-warm all vector store collections once at server startup.
     This ensures QdrantClient and the embedding model are only ever
     created once, not re-initialised on every incoming request.
-
-    Each collection is attempted independently so a single failure does
-    not abort the entire startup sequence.
     """
     collections = [
         config.CIVIL_COLLECTION_NAME,
@@ -223,36 +156,9 @@ async def prewarm_vector_stores():
         config.EVIDENCE_COLLECTION_NAME,
     ]
     logger.info("Pre-warming %d vector store collection(s)...", len(collections))
-
-    failed: list[str] = []
     for name in collections:
-        try:
-            get_vector_store(name)
-            logger.debug("Pre-warmed collection '%s' ✓", name)
-        except VectorStoreError as exc:
-            logger.error(
-                "Failed to pre-warm collection '%s': %s — continuing startup.",
-                name, exc,
-            )
-            failed.append(name)
-        except Exception as exc:
-            logger.error(
-                "Unexpected error pre-warming collection '%s': %s — continuing startup.",
-                name, exc, exc_info=True,
-            )
-            failed.append(name)
-
-    if failed:
-        logger.warning(
-            "Pre-warm completed with %d failed collection(s): %s. "
-            "Those collections will be initialised on first use.",
-            len(failed), failed,
-        )
-    else:
-        logger.info("All %d vector stores ready.", len(collections))
-
-
-# ── Request / response models ─────────────────────────────────────────────────
+        get_vector_store(name)
+    logger.info("All vector stores ready.")
 
 class ChatRequest(BaseModel):
     message: str
@@ -260,33 +166,14 @@ class ChatRequest(BaseModel):
     history: Optional[List[dict]] = []
     reasoning: Optional[bool] = False
 
-
-# ── Utility ───────────────────────────────────────────────────────────────────
-
-def Documnet_vectoring(pdf_path: str, collection_name: str) -> None:
-    """Index a PDF document into the specified Qdrant collection.
-
-    Raises:
-        Exception: Propagates any error from loading/indexing so the caller
-                   can decide how to handle it.
-    """
+def Documnet_vectoring(pdf_path: str, collection_name: str):
     logger.info("Processing document: %s → collection: %s", pdf_path, collection_name)
-    try:
-        vector_store = get_vector_store(collection_name)
-        documents = vector_store.load_documents(pdf_path)
-        chunks = vector_store.split_documents(documents)
-        logger.info("Indexing %d chunk(s) into '%s'…", len(chunks), collection_name)
-        vector_store.index_documents(chunks)
-        logger.info("Document vectoring complete for '%s'", pdf_path)
-    except Exception as exc:
-        logger.error(
-            "Document vectoring failed for '%s' → '%s': %s",
-            pdf_path, collection_name, exc, exc_info=True,
-        )
-        raise
-
-
-# ── Chat setup endpoints ──────────────────────────────────────────────────────
+    vector_store = get_vector_store(collection_name)
+    documents = vector_store.load_documents(pdf_path)
+    chunks = vector_store.split_documents(documents)
+    logger.info("Indexing %d chunk(s) into '%s'…", len(chunks), collection_name)
+    vector_store.index_documents(chunks)
+    logger.info("Document vectoring complete for '%s'", pdf_path)
 
 @app.post("/api/stdchat")
 async def chat_setup(request: Request, body: ChatRequest):
@@ -298,41 +185,39 @@ async def chat_setup(request: Request, body: ChatRequest):
     payload = verify_agent_token(request)
     logger.info(
         "Std chat request — user=%s plan=%s session=%s",
-        payload.get("userId"), payload.get("subscriptionType"), body.session_id,
+        payload.get("userId"), payload.get("subscriptionType"), body.session_id
     )
 
     # Reasoning is a pro-only feature — reject if standard tier tries to enable it
     if body.reasoning and not STD_ALLOW_REASONING:
+        # Allow if caller is actually on a pro plan (they may call std endpoint)
         sub_type = payload.get("subscriptionType", "free")
         if sub_type not in ("pro-individual", "pro-team"):
             raise HTTPException(
                 status_code=403,
-                detail="Reasoning workflow is only available on the Pro plan.",
+                detail="Reasoning workflow is only available on the Pro plan."
             )
 
     chat_data = body.model_dump()
     chat_data["token_limits"] = get_token_limits(payload)
+    # Store subscription type so the stream handler can pick the right graph
     chat_data["subscription_type"] = payload.get("subscriptionType", "free")
 
     # ── Input length guard ───────────────────────────────────────────────────
+    # ~4 chars per token heuristic; mirrors the frontend counter
     estimated_input_tokens = len(body.message) // 4 + 1
     max_input = chat_data["token_limits"]["max_input_tokens"]
     if estimated_input_tokens > max_input:
-        logger.warning(
-            "Input too long — user=%s session=%s estimated=%d max=%d",
-            payload.get("userId"), body.session_id, estimated_input_tokens, max_input,
-        )
         raise HTTPException(
             status_code=400,
             detail=(
                 f"Message too long. Your plan allows up to {max_input} input tokens "
                 f"(~{max_input * 4} characters). "
                 f"Estimated: {estimated_input_tokens} tokens."
-            ),
+            )
         )
 
     pending_chats[body.session_id] = chat_data
-    logger.debug("Chat data stored for session %s", body.session_id)
     return {"status": "success", "session_id": body.session_id}
 
 
@@ -381,8 +266,6 @@ async def chat_setup(request: Request, body: ChatRequest):
 #     return {"status": "success", "session_id": body.session_id}
 
 
-# ── Stream endpoints ──────────────────────────────────────────────────────────
-
 @app.get("/api/chat/{session_id}/stream")
 async def chat_stream_default(session_id: str):
     """Fallback unified stream endpoint."""
@@ -398,18 +281,11 @@ async def chat_stream_std(session_id: str):
 #     """Explicit pro/reasoner stream endpoint."""
 #     return await handle_chat_stream(session_id, force_reasoning=True)
 
-
 async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = None):
     if session_id not in pending_chats:
         logger.warning("Session %s not found in pending_chats", session_id)
         async def error_gen():
-            yield {
-                "data": json.dumps({
-                    "type": "error",
-                    "content": "Session not found or expired. Please send a new message.",
-                    "code": "SESSION_NOT_FOUND",
-                })
-            }
+            yield {"data": json.dumps({"type": "error", "content": "Session not found"})}
         return EventSourceResponse(error_gen())
 
     chat_data = pending_chats.pop(session_id)
@@ -436,12 +312,10 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
     logger.info(
         "Using '%s' workflow for session %s (reasoning=%s, streaming)",
-        agent_label, session_id, use_reasoning,
+        agent_label, session_id, use_reasoning
     )
 
     async def event_generator():
-        # Unique request trace ID — appears in every log line for this stream
-        request_id = str(uuid.uuid4())[:8]
         thread_id = session_id
         thread_config = {"configurable": {"thread_id": thread_id}}
 
@@ -460,16 +334,14 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
             async for event in selected_agent.astream(
                 {"messages": messages},
                 stream_mode="updates",
-                config=thread_config,
+                config=thread_config
             ):
                 for node_name, updates in event.items():
-                    node_sequence.append(node_name)
-
                     # Map node names to user-friendly status updates
                     status_map = {
                         "planner": "Planning the response...",
                         "retriever": "Searching verified Sri Lankan statutes...",
-                        "generator": "Synthesizing legal advice...",
+                        "generator": "Synthesizing legal advice..."
                     }
 
                     if node_name in status_map:
@@ -530,18 +402,8 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                                 session_id, type(raw_content).__name__, raw_content
                             )
 
-        except LawAgentError as exc:
-            elapsed_ms = (time.monotonic() - stream_start) * 1000
-            logger.error(
-                "[%s] LawAgentError in stream — session=%s elapsed=%.1fms error=%s",
-                request_id, session_id, elapsed_ms, exc, exc_info=True,
-            )
             yield {
-                "data": json.dumps({
-                    "type": "error",
-                    "content": str(exc),
-                    "code": type(exc).__name__.upper(),
-                })
+                "data": json.dumps({"type": "done"})
             }
             logger.info("Stream complete for session %s", session_id)
 
@@ -557,13 +419,9 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
     return EventSourceResponse(event_generator())
 
-
-# ── Health check ──────────────────────────────────────────────────────────────
-
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}
-
 
 if __name__ == "__main__":
     import uvicorn
