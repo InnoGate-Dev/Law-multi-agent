@@ -90,7 +90,7 @@ def normalize_llm_content(content: str) -> str:
     # Executive summary
     summary = parsed.get("executive_summary") or parsed.get("summary") or parsed.get("answer")
     if summary:
-        lines.append(f"## Summary\n\n{summary}\n")
+        lines.append(summary)
 
     # Sub-answers
     sub_answers = parsed.get("sub_answers") or parsed.get("answers") or []
@@ -450,21 +450,12 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
         if history:
             for msg in history:
                 messages.append({"role": msg["role"], "content": msg["content"]})
+
         messages.append({"role": "user", "content": message})
 
-        logger.info(
-            "[%s] Stream starting — session=%s agent=%s history_msgs=%d",
-            request_id, session_id, agent_label, len(history or []),
-        )
-
-        # Per-stream counters for the final summary log
-        events_emitted = 0
-        token_event_fired = False
-        full_answer_captured = ""
-        node_sequence: list[str] = []
-        stream_start = time.monotonic()
-
         try:
+            logger.info("Starting stream for session %s", session_id)
+
             # Using astream with stream_mode="updates" allows us to see node transitions
             async for event in selected_agent.astream(
                 {"messages": messages},
@@ -481,19 +472,13 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                         "generator": "Synthesizing legal advice...",
                     }
 
-                    logger.debug(
-                        "[%s] Node update received — node=%s session=%s",
-                        request_id, node_name, session_id,
-                    )
-
                     if node_name in status_map:
                         yield {
                             "data": json.dumps({
                                 "type": "status",
-                                "content": status_map[str(node_name)],
+                                "content": status_map[str(node_name)]
                             })
                         }
-                        events_emitted += 1
 
                     if node_name == "generator" and "messages" in updates:
                         last_msg = updates["messages"][-1]
@@ -534,7 +519,7 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                             )
                             yield {
                                 "data": json.dumps({
-                                    "type": "token", 
+                                    "type": "token",
                                     "content": content
                                 })
                             }
@@ -559,13 +544,13 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                 })
             }
             logger.info("Stream complete for session %s", session_id)
-                    
+
         except Exception as e:
             logger.error("Error in event_generator for session %s: %s", session_id, e, exc_info=True)
             error_msg = str(e)
             if "429" in error_msg or "ResourceExhausted" in error_msg or "quota" in error_msg.lower() or "rate limit" in error_msg.lower():
                 error_msg = "API Rate limit exceeded. Please wait a moment and try again."
-            
+
             yield {
                 "data": json.dumps({"type": "error", "content": error_msg})
             }

@@ -35,8 +35,10 @@ langchain-deepseek / langchain-openai; `pip install openai --break-system-packag
 if it's ever missing on its own).
 """
 
+import json
+
 from openai import OpenAI
-from langchain_core.messages import BaseMessage, AIMessage
+from langchain_core.messages import BaseMessage, AIMessage, SystemMessage, ToolMessage
 
 from core.logger import get_logger
 from config import DEEPSEEK_API_KEY
@@ -49,16 +51,58 @@ _beta_client = OpenAI(
     base_url="https://api.deepseek.com/beta",
 )
 
-_ROLE_MAP = {"human": "user", "ai": "assistant", "system": "system", "tool": "tool"}
+
+def _content_to_str(content) -> str:
+    if isinstance(content, str):
+        return content
+    if content is None:
+        return ""
+    return str(content)
 
 
 def _lc_messages_to_openai(messages: list[BaseMessage]) -> list[dict]:
-    """Convert LangChain message objects into plain OpenAI-format dicts."""
+    """Convert LangChain message objects into plain OpenAI-format dicts.
+
+    This MUST preserve the tool_calls / tool_call_id linkage between an
+    assistant's tool call and its ToolMessage result — DeepSeek validates this
+    strictly (a `tool`-role message without a matching `tool_call_id` is a 400
+    error, not something it silently tolerates). The retriever sub-agent's
+    tool-calling exchange ends up in this same message list, so it WILL
+    contain these when the generator node's prompt is passed through here.
+    """
     out = []
     for m in messages:
-        role = _ROLE_MAP.get(getattr(m, "type", ""), "user")
-        content = getattr(m, "content", "") or ""
-        out.append({"role": role, "content": content})
+        if isinstance(m, ToolMessage):
+            out.append({
+                "role": "tool",
+                "content": _content_to_str(m.content),
+                "tool_call_id": m.tool_call_id,
+            })
+            continue
+
+        if isinstance(m, AIMessage):
+            entry = {"role": "assistant", "content": _content_to_str(m.content)}
+            if getattr(m, "tool_calls", None):
+                entry["tool_calls"] = [
+                    {
+                        "id": tc["id"],
+                        "type": "function",
+                        "function": {
+                            "name": tc["name"],
+                            "arguments": json.dumps(tc.get("args", {})),
+                        },
+                    }
+                    for tc in m.tool_calls
+                ]
+            out.append(entry)
+            continue
+
+        if isinstance(m, SystemMessage):
+            out.append({"role": "system", "content": _content_to_str(m.content)})
+            continue
+
+        # HumanMessage and anything else not explicitly handled above -> user
+        out.append({"role": "user", "content": _content_to_str(getattr(m, "content", ""))})
     return out
 
 
