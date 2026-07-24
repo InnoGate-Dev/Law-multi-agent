@@ -51,38 +51,35 @@ def _build_llm(model: str, max_tokens: int, label: str) -> ChatDeepSeek:
 
 # ── Standard plan LLM ────────────────────────────────────────────────────────
 # Uses the free-tier output token ceiling (MAX_FREE_OUTPUT_TOKEN).
-deepseek_llm = _build_llm(
-    model="deepseek-chat",
+deepseek_llm = ChatDeepSeek(
+    model="deepseek-v4-flash",
+    temperature=0,
     max_tokens=MAX_FREE_OUTPUT_TOKEN,
     label="std",
 )
 
-# Retrieval LLM — no max_tokens cap so tool outputs aren't truncated
-try:
-    deepseek_llm_for_rectrival = ChatDeepSeek(
-        model="deepseek-chat",
-        temperature=0,
-        timeout=None,
-        max_retries=2,
-        api_key=DEEPSEEK_API_KEY,
-    )
-    logger.debug("LLM 'retrieval' (deepseek-chat, uncapped) initialised successfully.")
-except Exception as exc:
-    logger.error("Failed to initialise retrieval LLM: %s", exc, exc_info=True)
-    raise AgentInitialisationError(f"Could not initialise retrieval LLM: {exc}") from exc
+deepseek_llm_for_rectrival = ChatDeepSeek(
+    model="deepseek-v4-flash",
+    temperature=0,
+    timeout=None,
+    max_retries=2,
+    api_key=DEEPSEEK_API_KEY,
+)
 
 # ── Pro plan LLM (standard model, higher limits) ─────────────────────────────
 # Uses the pro-tier output token ceiling (MAX_PRO_OUTPUT_TOKEN).
-deepseek_pro_llm = _build_llm(
-    model="deepseek-chat",
+deepseek_pro_llm = ChatDeepSeek(
+    model="deepseek-v4-pro",
+    temperature=0,
     max_tokens=MAX_PRO_OUTPUT_TOKEN,
     label="pro",
 )
 
 # ── Pro plan — Reasoning LLM (pro-only) ──────────────────────────────────────
 # Uses the dedicated reasoning output token ceiling (MAX_REASONING_OUTPUT_TOKEN).
-deepseek_reasonor = _build_llm(
-    model="deepseek-reasoner",
+deepseek_reasonor = ChatDeepSeek(
+    model="deepseek-v4-pro",
+    temperature=0,
     max_tokens=MAX_REASONING_OUTPUT_TOKEN,
     label="pro-reasoner",
 )
