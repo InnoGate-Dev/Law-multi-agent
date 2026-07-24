@@ -60,29 +60,36 @@ def _content_to_str(content) -> str:
     return str(content)
 
 
-def _lc_messages_to_openai(messages: list[BaseMessage]) -> list[dict]:
+def _lc_messages_to_openai(messages: list[BaseMessage], for_prefix_completion: bool = False) -> list[dict]:
     """Convert LangChain message objects into plain OpenAI-format dicts.
 
-    This MUST preserve the tool_calls / tool_call_id linkage between an
-    assistant's tool call and its ToolMessage result — DeepSeek validates this
-    strictly (a `tool`-role message without a matching `tool_call_id` is a 400
-    error, not something it silently tolerates). The retriever sub-agent's
-    tool-calling exchange ends up in this same message list, so it WILL
-    contain these when the generator node's prompt is passed through here.
+    When `for_prefix_completion` is True, any tool_calls and tool-role messages
+    are sanitized into standard assistant/user text messages. DeepSeek's prefix
+    completion endpoint forbids `tool_calls` attributes or `tool` roles in the
+    payload, raising `400 BadRequestError: Function call should not be used with prefix`.
     """
     out = []
     for m in messages:
         if isinstance(m, ToolMessage):
-            out.append({
-                "role": "tool",
-                "content": _content_to_str(m.content),
-                "tool_call_id": m.tool_call_id,
-            })
+            if for_prefix_completion:
+                out.append({
+                    "role": "user",
+                    "content": f"[Tool Result]: {_content_to_str(m.content)}",
+                })
+            else:
+                out.append({
+                    "role": "tool",
+                    "content": _content_to_str(m.content),
+                    "tool_call_id": m.tool_call_id,
+                })
             continue
 
         if isinstance(m, AIMessage):
-            entry = {"role": "assistant", "content": _content_to_str(m.content)}
-            if getattr(m, "tool_calls", None):
+            content_str = _content_to_str(m.content)
+            entry = {"role": "assistant", "content": content_str}
+            tool_calls = getattr(m, "tool_calls", None)
+
+            if tool_calls and not for_prefix_completion:
                 entry["tool_calls"] = [
                     {
                         "id": tc["id"],
@@ -92,9 +99,15 @@ def _lc_messages_to_openai(messages: list[BaseMessage]) -> list[dict]:
                             "arguments": json.dumps(tc.get("args", {})),
                         },
                     }
-                    for tc in m.tool_calls
+                    for tc in tool_calls
                 ]
-            out.append(entry)
+            elif tool_calls and for_prefix_completion:
+                if not content_str:
+                    tool_names = ", ".join(tc.get("name", "tool") for tc in tool_calls)
+                    entry["content"] = f"[Executed tool: {tool_names}]"
+
+            if entry["content"] or "tool_calls" in entry:
+                out.append(entry)
             continue
 
         if isinstance(m, SystemMessage):
@@ -146,7 +159,7 @@ def complete_truncated_answer(
 
     for round_num in range(1, max_rounds + 1):
         try:
-            payload = _lc_messages_to_openai(original_messages)
+            payload = _lc_messages_to_openai(original_messages, for_prefix_completion=True)
             payload.append({"role": "assistant", "content": content, "prefix": True})
 
             resp = _beta_client.chat.completions.create(

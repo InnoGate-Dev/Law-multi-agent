@@ -141,8 +141,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory store for pending chats
+# In-memory store for pending chats and cancelled sessions
 pending_chats: Dict[str, dict] = {}
+cancelled_sessions: set[str] = set()
+
+@app.post("/api/chat/{session_id}/stop")
+async def stop_chat_stream(session_id: str):
+    """Endpoint to explicitly cancel an in-progress chat session."""
+    logger.info("Stop request received for session %s", session_id)
+    cancelled_sessions.add(session_id)
+    return {"status": "stopped", "session_id": session_id}
 
 
 @app.on_event("startup")
@@ -300,21 +308,21 @@ async def chat_setup(request: Request, body: ChatRequest):
 
 
 @app.get("/api/chat/{session_id}/stream")
-async def chat_stream_default(session_id: str):
+async def chat_stream_default(request: Request, session_id: str):
     """Fallback unified stream endpoint."""
-    return await handle_chat_stream(session_id)
+    return await handle_chat_stream(request, session_id)
 
 @app.get("/api/chat/std/{session_id}/stream")
-async def chat_stream_std(session_id: str):
+async def chat_stream_std(request: Request, session_id: str):
     """Explicit standard stream endpoint."""
-    return await handle_chat_stream(session_id, force_reasoning=False)
+    return await handle_chat_stream(request, session_id, force_reasoning=False)
 
 # @app.get("/api/chat/pro/{session_id}/stream")
-# async def chat_stream_pro(session_id: str):
+# async def chat_stream_pro(request: Request, session_id: str):
 #     """Explicit pro/reasoner stream endpoint."""
-#     return await handle_chat_stream(session_id, force_reasoning=True)
+#     return await handle_chat_stream(request, session_id, force_reasoning=True)
 
-async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = None):
+async def handle_chat_stream(request: Request, session_id: str, force_reasoning: Optional[bool] = None):
     if session_id not in pending_chats:
         logger.warning("Session %s not found in pending_chats", session_id)
         async def error_gen():
@@ -437,6 +445,10 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                 stream_mode="updates",
                 config=langchain_config,
             ):
+                if session_id in cancelled_sessions or await request.is_disconnected():
+                    logger.info("Session %s was cancelled or disconnected. Aborting agent run loop.", session_id)
+                    break
+
                 for node_name, updates in event.items():
                     # Map node names to user-friendly status updates
                     status_map = {
@@ -522,6 +534,7 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
             }
 
         finally:
+            cancelled_sessions.discard(session_id)
             # ── Always close the LangSmith parent run with captured output ───
             if parent_run_id is not None and ls_client is not None:
                 try:
