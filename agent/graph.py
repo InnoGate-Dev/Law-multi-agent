@@ -5,6 +5,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import operator
+from langsmith import traceable
 from typing import Annotated, Sequence, TypedDict, Literal
 
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
@@ -14,6 +15,7 @@ from langgraph.checkpoint.memory import MemorySaver
 
 from core import llm
 from core.logger import get_logger
+from core.tracing import trace_metadata, build_tags
 
 from agent.agent import (
     planner_agent, rectrival_agent, response_agent,
@@ -29,7 +31,12 @@ class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], add_messages]
     plan: str
 
-
+@traceable(
+    name="planner_node",
+    run_type="llm",
+    tags=["node:planner", "plan:standard"],
+    metadata={"model_name": "deepseek-chat", "agent_label": "standard", "node": "planner"},
+)
 def planner_node(state: AgentState):
     logger.debug("planner_node() — entry")
     messages = state.get("messages", [])
@@ -48,7 +55,12 @@ def planner_node(state: AgentState):
 
     return {"plan": final_plan_msg.content}
 
-
+@traceable(
+    name="retriever_node",
+    run_type="llm",
+    tags=["node:retriever", "plan:standard"],
+    metadata={"model_name": "deepseek-chat", "agent_label": "standard", "node": "retriever"},
+)
 def retriever_node(state: AgentState):
     logger.debug("retriever_node() — entry")
     messages = state.get("messages", [])
@@ -75,6 +87,12 @@ def retriever_node(state: AgentState):
 
     return {"messages": new_messages}
 
+@traceable(
+    name="generator_node",
+    run_type="llm",
+    tags=["node:generator", "plan:standard"],
+    metadata={"model_name": "deepseek-chat", "agent_label": "standard", "node": "generator"},
+)
 def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
     messages = state.get("messages", [])
@@ -94,7 +112,12 @@ def generator_node(state: AgentState):
 
     return {"messages": [final_response_msg]}
 
-
+@traceable(
+    name="generator_node_reasonor",
+    run_type="llm",
+    tags=["node:generator", "plan:pro-reasoner"],
+    metadata={"model_name": "deepseek-reasoner", "agent_label": "pro-reasoner", "node": "generator"},
+)
 def generator_node_reasonor(state: AgentState):
     """Pro-plan generator with reasoning (deepseek-reasoner). Used only when
     the user explicitly enables the reasoning toggle — pro-only feature."""
@@ -115,7 +138,12 @@ def generator_node_reasonor(state: AgentState):
 
     return {"messages": [final_response_msg]}
 
-
+@traceable(
+    name="generator_node_pro",
+    run_type="llm",
+    tags=["node:generator", "plan:pro"],
+    metadata={"model_name": "deepseek-chat", "agent_label": "pro", "node": "generator"},
+)
 def generator_node_pro(state: AgentState):
     """Pro-plan generator without reasoning (deepseek_pro_llm). Used for pro
     users when the reasoning toggle is OFF — higher token ceiling, same chat model."""
@@ -158,6 +186,12 @@ def buildStanderdGraph():
     # supervisor_agent = workflow.compile(checkpointer=memory)
     return stdworkflow.compile(checkpointer=MemorySaver())
 
+@traceable(
+    name="pro_planner_node",
+    run_type="llm",
+    tags=["node:planner", "plan:pro"],
+    metadata={"model_name": "deepseek-chat", "agent_label": "pro", "node": "planner"},
+)
 def _pro_planner_node(state: AgentState):
     """Pro-plan planner node — uses deepseek_pro_llm (higher token ceiling)."""
     logger.debug("_pro_planner_node() — entry")
@@ -175,7 +209,12 @@ def _pro_planner_node(state: AgentState):
 
     return {"plan": final_plan_msg.content}
 
-
+@traceable(
+    name="pro_retriever_node",
+    run_type="llm",
+    tags=["node:retriever", "plan:pro"],
+    metadata={"model_name": "deepseek-chat", "agent_label": "pro", "node": "retriever"},
+)
 def _pro_retriever_node(state: AgentState):
     """Pro-plan retriever node — uses deepseek_pro_llm (higher token ceiling)."""
     logger.debug("_pro_retriever_node() — entry")

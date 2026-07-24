@@ -4,6 +4,8 @@ import asyncio
 from typing import List, Optional, Dict
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import langsmith
+from langsmith import traceable
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -11,6 +13,7 @@ from config import config
 from config import STD_ALLOW_REASONING, PRO_ALLOW_REASONING
 from core.logger import get_logger
 from core.jwt_auth import verify_agent_token, require_pro, get_token_limits
+from core.tracing import ls_client, trace_metadata, build_tags, is_tracing_enabled
 from agent.graph import std_agent, pro_agent, pro_reasoner_agent
 from tool.rectrive_data import get_vector_store
 import re
@@ -166,6 +169,11 @@ class ChatRequest(BaseModel):
     history: Optional[List[dict]] = []
     reasoning: Optional[bool] = False
 
+@traceable(
+    name="Documnet_vectoring",
+    run_type="tool",
+    tags=["document", "vectoring"],
+)
 def Documnet_vectoring(pdf_path: str, collection_name: str):
     logger.info("Processing document: %s → collection: %s", pdf_path, collection_name)
     vector_store = get_vector_store(collection_name)
@@ -183,15 +191,17 @@ async def chat_setup(request: Request, body: ChatRequest):
     """
     # ── JWT authentication ──────────────────────────────────────────────────
     payload = verify_agent_token(request)
+    user_id = payload.get("userId", "anonymous")
+    sub_type = payload.get("subscriptionType", "free")
+
     logger.info(
         "Std chat request — user=%s plan=%s session=%s",
-        payload.get("userId"), payload.get("subscriptionType"), body.session_id
+        user_id, sub_type, body.session_id
     )
 
     # Reasoning is a pro-only feature — reject if standard tier tries to enable it
     if body.reasoning and not STD_ALLOW_REASONING:
         # Allow if caller is actually on a pro plan (they may call std endpoint)
-        sub_type = payload.get("subscriptionType", "free")
         if sub_type not in ("pro-individual", "pro-team"):
             raise HTTPException(
                 status_code=403,
@@ -201,7 +211,9 @@ async def chat_setup(request: Request, body: ChatRequest):
     chat_data = body.model_dump()
     chat_data["token_limits"] = get_token_limits(payload)
     # Store subscription type so the stream handler can pick the right graph
-    chat_data["subscription_type"] = payload.get("subscriptionType", "free")
+    chat_data["subscription_type"] = sub_type
+    # Propagate user_id for downstream LangSmith metadata
+    chat_data["user_id"] = user_id
 
     # ── Input length guard ───────────────────────────────────────────────────
     # ~4 chars per token heuristic; mirrors the frontend counter
@@ -216,6 +228,23 @@ async def chat_setup(request: Request, body: ChatRequest):
                 f"Estimated: {estimated_input_tokens} tokens."
             )
         )
+
+    # ── LangSmith: trace the chat setup as a lightweight span ───────────────
+    if is_tracing_enabled():
+        with langsmith.trace(
+            name="chat_setup",
+            run_type="chain",
+            project_name=None,   # uses LANGSMITH_PROJECT from env
+            tags=build_tags(subscription_type=sub_type, extra_tags=["endpoint:stdchat"]),
+            metadata=trace_metadata(
+                session_id=body.session_id,
+                user_id=user_id,
+                subscription_type=sub_type,
+                endpoint="/api/stdchat",
+            ),
+            inputs={"session_id": body.session_id, "message_len": len(body.message), "reasoning": body.reasoning},
+        ) as run:
+            run.end(outputs={"status": "queued"})
 
     pending_chats[body.session_id] = chat_data
     return {"status": "success", "session_id": body.session_id}
@@ -291,6 +320,7 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
     chat_data = pending_chats.pop(session_id)
     message = chat_data["message"]
     history = chat_data["history"]
+    user_id = chat_data.get("user_id", "anonymous")
 
     # Select the correct agent graph:
     #   - reasoning=True  + pro user  → pro_reasoner_agent (deepseek-reasoner)
@@ -303,16 +333,34 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
     if use_reasoning:
         selected_agent = pro_reasoner_agent
         agent_label = "pro-reasoner"
+        model_name = "deepseek-reasoner"
     elif is_pro:
         selected_agent = pro_agent
         agent_label = "pro"
+        model_name = "deepseek-chat-pro"
     else:
         selected_agent = std_agent
         agent_label = "standard"
+        model_name = "deepseek-chat"
 
     logger.info(
         "Using '%s' workflow for session %s (reasoning=%s, streaming)",
         agent_label, session_id, use_reasoning
+    )
+
+    # ── Build shared LangSmith context for the entire stream span ────────────
+    _run_metadata = trace_metadata(
+        session_id=session_id,
+        user_id=user_id,
+        subscription_type=sub_type,
+        agent_label=agent_label,
+        model_name=model_name,
+        endpoint="chat_stream",
+    )
+    _run_tags = build_tags(
+        agent_label=agent_label,
+        subscription_type=sub_type,
+        extra_tags=["stream", "sse"],
     )
 
     async def event_generator():
@@ -330,7 +378,30 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
         try:
             logger.info("Starting stream for session %s", session_id)
 
+            # ── LangSmith: wrap the full agent stream in a parent trace ──────
+            if is_tracing_enabled():
+                stream_trace = langsmith.trace(
+                    name=f"chat_stream[{agent_label}]",
+                    run_type="chain",
+                    project_name=None,   # uses LANGSMITH_PROJECT from env
+                    tags=_run_tags,
+                    metadata=_run_metadata,
+                    inputs={
+                        "session_id": session_id,
+                        "message": message,
+                        "history_turns": len(history) if history else 0,
+                        "agent_label": agent_label,
+                        "use_reasoning": use_reasoning,
+                    },
+                )
+                stream_trace.__enter__()
+            else:
+                stream_trace = None
+
             # Using astream with stream_mode="updates" allows us to see node transitions
+            output_content: str = ""
+            nodes_visited: list = []
+
             async for event in selected_agent.astream(
                 {"messages": messages},
                 stream_mode="updates",
@@ -343,6 +414,8 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                         "retriever": "Searching verified Sri Lankan statutes...",
                         "generator": "Synthesizing legal advice..."
                     }
+
+                    nodes_visited.append(node_name)
 
                     if node_name in status_map:
                         yield {
@@ -383,6 +456,7 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
                         # ── Normalise: strip ```json fences / convert JSON → Markdown
                         content = normalize_llm_content(raw_text)
+                        output_content = content  # capture for LangSmith trace output
 
                         if content:
                             logger.info(
@@ -407,11 +481,27 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
             }
             logger.info("Stream complete for session %s", session_id)
 
+            # ── Close LangSmith parent trace (success) ────────────────────────
+            if stream_trace is not None:
+                try:
+                    stream_trace.__exit__(None, None, None)
+                    logger.debug("LangSmith stream trace closed for session %s", session_id)
+                except Exception as exc:
+                    logger.warning("LangSmith trace close error (non-fatal): %s", exc)
+
         except Exception as e:
             logger.error("Error in event_generator for session %s: %s", session_id, e, exc_info=True)
             error_msg = str(e)
             if "429" in error_msg or "ResourceExhausted" in error_msg or "quota" in error_msg.lower() or "rate limit" in error_msg.lower():
                 error_msg = "API Rate limit exceeded. Please wait a moment and try again."
+
+            # ── Close LangSmith parent trace (error) ──────────────────────────
+            if stream_trace is not None:
+                try:
+                    from langsmith.run_helpers import _current_run_tree
+                    stream_trace.__exit__(type(e), e, e.__traceback__)
+                except Exception as exc:
+                    logger.warning("LangSmith trace error-close failed (non-fatal): %s", exc)
 
             yield {
                 "data": json.dumps({"type": "error", "content": error_msg})
@@ -421,7 +511,10 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "langsmith_tracing": is_tracing_enabled(),
+    }
 
 if __name__ == "__main__":
     import uvicorn

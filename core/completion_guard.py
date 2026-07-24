@@ -36,7 +36,7 @@ if it's ever missing on its own).
 """
 
 import json
-
+from langsmith import traceable
 from openai import OpenAI
 from langchain_core.messages import BaseMessage, AIMessage, SystemMessage, ToolMessage
 
@@ -119,7 +119,12 @@ def _strip_marker_and_add_disclaimer(content: str) -> str:
     cleaned = content.split(COMPLETION_MARKER)[0].rstrip()
     return f"{cleaned}\n\n{DISCLAIMER_TEXT}"
 
-
+@traceable(
+    name="complete_truncated_answer",
+    run_type="chain",
+    tags=["completion", "truncation-fix"],
+    metadata={"component": "completion_guard"},
+)
 def complete_truncated_answer(
     original_messages: list[BaseMessage],
     partial_content: str,
@@ -174,7 +179,12 @@ def complete_truncated_answer(
     )
     return content
 
-
+@traceable(
+    name="finalize_generation",
+    run_type="chain",
+    tags=["completion", "finalize"],
+    metadata={"component": "completion_guard"},
+)
 def finalize_generation(
     agent_response_state: dict,
     prompt: list[BaseMessage],
