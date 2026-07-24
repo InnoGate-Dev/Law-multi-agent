@@ -1,6 +1,6 @@
 from typing import List, Optional
 from uuid import uuid4
-
+from langsmith import traceable
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
@@ -170,6 +170,7 @@ class VectorStore:
     # ---------------------------
     # 🔍 SEARCH
     # ---------------------------
+    @traceable(run_type="retriever")
     def search(self, query: str, limit: int = 5) -> str:
         logger.info("☁️  [Qdrant Cloud DB] SEARCH INITIATED | Collection: %s | Query: '%s' | Limit: %d", self.collection_name, query, limit)
 
@@ -203,7 +204,7 @@ class VectorStore:
             metadata = r.payload.get("metadata", {})
 
             preview = content[:100].replace("\n", " ")
-            
+
             logger.debug(
                 "Result %d | score=%.4f | Preview: %s | Metadata: %s",
                 i, r.score, preview, metadata,
