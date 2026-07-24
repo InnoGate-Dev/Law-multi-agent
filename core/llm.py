@@ -24,7 +24,7 @@ if "DEEPSEEK_API_KEY" not in os.environ:
 # ── Standard plan LLM ────────────────────────────────────────────────────────
 # Uses the free-tier output token ceiling (MAX_FREE_OUTPUT_TOKEN).
 deepseek_llm = ChatDeepSeek(
-    model="deepseek-chat",
+    model="deepseek-v4-flash",
     temperature=0,
     max_tokens=MAX_FREE_OUTPUT_TOKEN,
     timeout=None,
@@ -33,7 +33,7 @@ deepseek_llm = ChatDeepSeek(
 )
 
 deepseek_llm_for_rectrival = ChatDeepSeek(
-    model="deepseek-chat",
+    model="deepseek-v4-flash",
     temperature=0,
     timeout=None,
     max_retries=2,
@@ -43,7 +43,7 @@ deepseek_llm_for_rectrival = ChatDeepSeek(
 # ── Pro plan LLM (standard model, higher limits) ─────────────────────────────
 # Uses the pro-tier output token ceiling (MAX_PRO_OUTPUT_TOKEN).
 deepseek_pro_llm = ChatDeepSeek(
-    model="deepseek-chat",
+    model="deepseek-v4-pro",
     temperature=0,
     max_tokens=MAX_PRO_OUTPUT_TOKEN,
     timeout=None,
@@ -54,7 +54,7 @@ deepseek_pro_llm = ChatDeepSeek(
 # ── Pro plan — Reasoning LLM (pro-only) ──────────────────────────────────────
 # Uses the dedicated reasoning output token ceiling (MAX_REASONING_OUTPUT_TOKEN).
 deepseek_reasonor = ChatDeepSeek(
-    model="deepseek-reasoner",
+    model="deepseek-v4-pro",
     temperature=0,
     max_tokens=MAX_REASONING_OUTPUT_TOKEN,
     timeout=None,

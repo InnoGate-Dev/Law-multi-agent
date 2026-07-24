@@ -35,7 +35,7 @@ class AgentState(TypedDict):
     name="planner_node",
     run_type="llm",
     tags=["node:planner", "plan:standard"],
-    metadata={"model_name": "deepseek-chat", "agent_label": "standard", "node": "planner"},
+    metadata={"model_name": "deepseek-v4-flash", "agent_label": "standard", "node": "planner"},
 )
 def planner_node(state: AgentState):
     logger.debug("planner_node() — entry")
@@ -59,7 +59,7 @@ def planner_node(state: AgentState):
     name="retriever_node",
     run_type="llm",
     tags=["node:retriever", "plan:standard"],
-    metadata={"model_name": "deepseek-chat", "agent_label": "standard", "node": "retriever"},
+    metadata={"model_name": "deepseek-v4-flash", "agent_label": "standard", "node": "retriever"},
 )
 def retriever_node(state: AgentState):
     logger.debug("retriever_node() — entry")
@@ -91,7 +91,7 @@ def retriever_node(state: AgentState):
     name="generator_node",
     run_type="llm",
     tags=["node:generator", "plan:standard"],
-    metadata={"model_name": "deepseek-chat", "agent_label": "standard", "node": "generator"},
+    metadata={"model_name": "deepseek-v4-flash", "agent_label": "standard", "node": "generator"},
 )
 def generator_node(state: AgentState):
     logger.debug("generator_node() — entry")
@@ -106,7 +106,7 @@ def generator_node(state: AgentState):
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
     final_response_msg = finalize_generation(
-        final_response_state, prompt, model_name="deepseek-chat", continuation_max_tokens=300
+        final_response_state, prompt, model_name="deepseek-v4-flash", continuation_max_tokens=300
     )
     logger.info("generator_node() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
@@ -116,7 +116,7 @@ def generator_node(state: AgentState):
     name="generator_node_reasonor",
     run_type="llm",
     tags=["node:generator", "plan:pro-reasoner"],
-    metadata={"model_name": "deepseek-reasoner", "agent_label": "pro-reasoner", "node": "generator"},
+    metadata={"model_name": "deepseek-v4-pro", "agent_label": "pro-reasoner", "node": "generator"},
 )
 def generator_node_reasonor(state: AgentState):
     """Pro-plan generator with reasoning (deepseek-reasoner). Used only when
@@ -131,7 +131,7 @@ def generator_node_reasonor(state: AgentState):
 
     final_response_state = response_agent_reasonor.invoke({"messages": prompt})
     final_response_msg = finalize_generation(
-        final_response_state, prompt, model_name="deepseek-reasoner", continuation_max_tokens=450
+        final_response_state, prompt, model_name="deepseek-v4-pro", continuation_max_tokens=450
     )
 
     logger.info("generator_node_reasonor() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
@@ -142,7 +142,7 @@ def generator_node_reasonor(state: AgentState):
     name="generator_node_pro",
     run_type="llm",
     tags=["node:generator", "plan:pro"],
-    metadata={"model_name": "deepseek-chat", "agent_label": "pro", "node": "generator"},
+    metadata={"model_name": "deepseek-v4-pro", "agent_label": "pro", "node": "generator"},
 )
 def generator_node_pro(state: AgentState):
     """Pro-plan generator without reasoning (deepseek_pro_llm). Used for pro
@@ -157,7 +157,7 @@ def generator_node_pro(state: AgentState):
 
     final_response_state = pro_response_agent.invoke({"messages": prompt})
     final_response_msg = finalize_generation(
-        final_response_state, prompt, model_name="deepseek-chat", continuation_max_tokens=400
+        final_response_state, prompt, model_name="deepseek-v4-pro", continuation_max_tokens=400
     )
 
     logger.info("generator_node_pro() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
@@ -190,7 +190,7 @@ def buildStanderdGraph():
     name="pro_planner_node",
     run_type="llm",
     tags=["node:planner", "plan:pro"],
-    metadata={"model_name": "deepseek-chat", "agent_label": "pro", "node": "planner"},
+    metadata={"model_name": "deepseek-v4-pro", "agent_label": "pro", "node": "planner"},
 )
 def _pro_planner_node(state: AgentState):
     """Pro-plan planner node — uses deepseek_pro_llm (higher token ceiling)."""
@@ -213,7 +213,7 @@ def _pro_planner_node(state: AgentState):
     name="pro_retriever_node",
     run_type="llm",
     tags=["node:retriever", "plan:pro"],
-    metadata={"model_name": "deepseek-chat", "agent_label": "pro", "node": "retriever"},
+    metadata={"model_name": "deepseek-v4-pro", "agent_label": "pro", "node": "retriever"},
 )
 def _pro_retriever_node(state: AgentState):
     """Pro-plan retriever node — uses deepseek_pro_llm (higher token ceiling)."""
