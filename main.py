@@ -1,11 +1,15 @@
 import uuid
 import json
 import asyncio
+import datetime
 from typing import List, Optional, Dict
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import langsmith
 from langsmith import traceable
+from langsmith.run_helpers import get_current_run_tree
+from langchain_core.callbacks import CallbackManager
+from langchain_core.tracers import LangChainTracer
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -365,7 +369,6 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
     async def event_generator():
         thread_id = session_id
-        thread_config = {"configurable": {"thread_id": thread_id}}
 
         # Format messages for LangGraph
         messages = []
@@ -375,17 +378,21 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
 
         messages.append({"role": "user", "content": message})
 
-        try:
-            logger.info("Starting stream for session %s", session_id)
-
-            # ── LangSmith: wrap the full agent stream in a parent trace ──────
-            if is_tracing_enabled():
-                stream_trace = langsmith.trace(
+        # ── LangSmith: create a parent run via the client directly ───────────
+        # Using ls_client.create_run + update_run is the most reliable way to
+        # guarantee the output is flushed — the context manager approach can
+        # swallow outputs when used with async generators.
+        parent_run_id: Optional[uuid.UUID] = None
+        if is_tracing_enabled() and ls_client is not None:
+            try:
+                parent_run_id = uuid.uuid4()
+                ls_client.create_run(
+                    id=parent_run_id,
                     name=f"chat_stream[{agent_label}]",
                     run_type="chain",
-                    project_name=None,   # uses LANGSMITH_PROJECT from env
+                    project_name=None,  # uses LANGSMITH_PROJECT from env
                     tags=_run_tags,
-                    metadata=_run_metadata,
+                    extra={"metadata": _run_metadata},
                     inputs={
                         "session_id": session_id,
                         "message": message,
@@ -393,19 +400,42 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
                         "agent_label": agent_label,
                         "use_reasoning": use_reasoning,
                     },
+                    start_time=datetime.datetime.now(datetime.timezone.utc),
                 )
-                stream_trace.__enter__()
-            else:
-                stream_trace = None
+                logger.debug("LangSmith parent run created: %s", parent_run_id)
+            except Exception as exc:
+                logger.warning("LangSmith create_run failed (non-fatal): %s", exc)
+                parent_run_id = None
 
-            # Using astream with stream_mode="updates" allows us to see node transitions
-            output_content: str = ""
-            nodes_visited: list = []
+        # Build a LangChain callback that links child spans to the parent run.
+        # This makes every @traceable node inside LangGraph appear as a
+        # child of the chat_stream parent span in LangSmith.
+        langchain_config: dict = {"configurable": {"thread_id": thread_id}}
+        if parent_run_id is not None and ls_client is not None:
+            try:
+                tracer = LangChainTracer(
+                    project_name=None,  # uses LANGSMITH_PROJECT
+                    client=ls_client,
+                )
+                # Inject the parent run so child traces nest correctly
+                tracer.order_map = {}  # reset order map
+                callback_manager = CallbackManager(handlers=[tracer])
+                langchain_config["callbacks"] = callback_manager
+                langchain_config["run_id"] = parent_run_id
+            except Exception as exc:
+                logger.warning("LangSmith callback setup failed (non-fatal): %s", exc)
+
+        output_content: str = ""
+        nodes_visited: list = []
+        error_occurred: Optional[Exception] = None
+
+        try:
+            logger.info("Starting stream for session %s", session_id)
 
             async for event in selected_agent.astream(
                 {"messages": messages},
                 stream_mode="updates",
-                config=thread_config
+                config=langchain_config,
             ):
                 for node_name, updates in event.items():
                     # Map node names to user-friendly status updates
@@ -481,31 +511,44 @@ async def handle_chat_stream(session_id: str, force_reasoning: Optional[bool] = 
             }
             logger.info("Stream complete for session %s", session_id)
 
-            # ── Close LangSmith parent trace (success) ────────────────────────
-            if stream_trace is not None:
-                try:
-                    stream_trace.__exit__(None, None, None)
-                    logger.debug("LangSmith stream trace closed for session %s", session_id)
-                except Exception as exc:
-                    logger.warning("LangSmith trace close error (non-fatal): %s", exc)
-
         except Exception as e:
             logger.error("Error in event_generator for session %s: %s", session_id, e, exc_info=True)
+            error_occurred = e
             error_msg = str(e)
             if "429" in error_msg or "ResourceExhausted" in error_msg or "quota" in error_msg.lower() or "rate limit" in error_msg.lower():
                 error_msg = "API Rate limit exceeded. Please wait a moment and try again."
-
-            # ── Close LangSmith parent trace (error) ──────────────────────────
-            if stream_trace is not None:
-                try:
-                    from langsmith.run_helpers import _current_run_tree
-                    stream_trace.__exit__(type(e), e, e.__traceback__)
-                except Exception as exc:
-                    logger.warning("LangSmith trace error-close failed (non-fatal): %s", exc)
-
             yield {
                 "data": json.dumps({"type": "error", "content": error_msg})
             }
+
+        finally:
+            # ── Always close the LangSmith parent run with captured output ───
+            if parent_run_id is not None and ls_client is not None:
+                try:
+                    end_time = datetime.datetime.now(datetime.timezone.utc)
+                    if error_occurred is not None:
+                        ls_client.update_run(
+                            run_id=parent_run_id,
+                            outputs={"output": output_content or "", "nodes_visited": nodes_visited},
+                            error=str(error_occurred),
+                            end_time=end_time,
+                        )
+                    else:
+                        ls_client.update_run(
+                            run_id=parent_run_id,
+                            outputs={
+                                "output": output_content,
+                                "nodes_visited": nodes_visited,
+                                "output_chars": len(output_content),
+                            },
+                            end_time=end_time,
+                        )
+                    logger.debug(
+                        "LangSmith parent run %s closed — output_chars=%d nodes=%s",
+                        parent_run_id, len(output_content), nodes_visited
+                    )
+                except Exception as exc:
+                    logger.warning("LangSmith update_run failed (non-fatal): %s", exc)
 
     return EventSourceResponse(event_generator())
 
