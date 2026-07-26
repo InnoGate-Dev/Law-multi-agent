@@ -137,12 +137,12 @@ AGENT_JWT_SECRET = os.getenv("AGENT_JWT_SECRET", "")
 # Standard (free) plan
 MAX_FREE_INPUT_TOKEN = int(os.getenv("MAX_FREE_INPUT_TOKEN", 300))
 MAX_FREE_TARGET_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_TARGET_OUTPUT_TOKEN", 650))   # told to the model
-MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 900))                  # hard API cap
+MAX_FREE_OUTPUT_TOKEN = int(os.getenv("MAX_FREE_OUTPUT_TOKEN", 1100))                 # hard API cap (~70% headroom)
 
 # Pro plan
 MAX_PRO_INPUT_TOKEN = int(os.getenv("MAX_PRO_INPUT_TOKEN", 1200))
 MAX_PRO_TARGET_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_TARGET_OUTPUT_TOKEN", 1800))
-MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 2300))
+MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 2800))                  # hard API cap (~55% headroom)
 
 # Reasoning workflow (pro-only)
 # Note: for deepseek-reasoner, `max_tokens` bounds only the FINAL answer
@@ -150,7 +150,7 @@ MAX_PRO_OUTPUT_TOKEN = int(os.getenv("MAX_PRO_OUTPUT_TOKEN", 2300))
 MAX_REASONING_DEPTH = int(os.getenv("MAX_REASONING_DEPTH", 3))
 MAX_REASONING_INPUT_TOKEN = int(os.getenv("MAX_REASONING_INPUT_TOKEN", 1200))
 MAX_REASONING_TARGET_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_TARGET_OUTPUT_TOKEN", 1500))
-MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 1950))
+MAX_REASONING_OUTPUT_TOKEN = int(os.getenv("MAX_REASONING_OUTPUT_TOKEN", 2400))      # hard API cap (~60% headroom)
 
 # ── Plan-tier feature flags ───────────────────────────────────────────────────
 # Standard plan: reasoning workflow is NOT available
