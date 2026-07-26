@@ -106,7 +106,7 @@ def generator_node(state: AgentState):
     # since response_agent is also built with create_agent, it returns a dict
     final_response_state = response_agent.invoke({"messages": prompt})
     final_response_msg = finalize_generation(
-        final_response_state, prompt, model_name="deepseek-v4-flash", continuation_max_tokens=300
+        final_response_state, prompt, model_name="deepseek-v4-flash", continuation_max_tokens=600
     )
     logger.info("generator_node() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
 
@@ -131,7 +131,7 @@ def generator_node_reasonor(state: AgentState):
 
     final_response_state = response_agent_reasonor.invoke({"messages": prompt})
     final_response_msg = finalize_generation(
-        final_response_state, prompt, model_name="deepseek-v4-pro", continuation_max_tokens=450
+        final_response_state, prompt, model_name="deepseek-v4-pro", continuation_max_tokens=700
     )
 
     logger.info("generator_node_reasonor() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))
@@ -157,7 +157,7 @@ def generator_node_pro(state: AgentState):
 
     final_response_state = pro_response_agent.invoke({"messages": prompt})
     final_response_msg = finalize_generation(
-        final_response_state, prompt, model_name="deepseek-v4-pro", continuation_max_tokens=400
+        final_response_state, prompt, model_name="deepseek-v4-pro", continuation_max_tokens=700
     )
 
     logger.info("generator_node_pro() — final response generated:\n%s", getattr(final_response_msg, 'content', ''))

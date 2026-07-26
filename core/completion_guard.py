@@ -119,6 +119,38 @@ def _lc_messages_to_openai(messages: list[BaseMessage], for_prefix_completion: b
     return out
 
 
+def _lc_messages_to_openai_prefix_safe(messages: list[BaseMessage]) -> list[dict]:
+    """Like _lc_messages_to_openai but safe for the DeepSeek beta prefix-completion
+    endpoint, which rejects any message that contains function-call fields.
+
+    Strategy: drop ToolMessages entirely (their content is already implicit in the
+    assistant's narrative) and strip `tool_calls` from AIMessages, keeping only
+    their text content.  The resulting history is still coherent enough for the
+    model to continue the partial answer from the prefix.
+    """
+    out = []
+    for m in messages:
+        # Skip tool-result messages — the beta endpoint cannot handle them.
+        if isinstance(m, ToolMessage):
+            continue
+
+        if isinstance(m, AIMessage):
+            text = _content_to_str(m.content)
+            # Only include assistant turns that have actual text; pure tool-call
+            # messages (empty content, only tool_calls) add no value here.
+            if text.strip():
+                out.append({"role": "assistant", "content": text})
+            continue
+
+        if isinstance(m, SystemMessage):
+            out.append({"role": "system", "content": _content_to_str(m.content)})
+            continue
+
+        # HumanMessage and anything else -> user
+        out.append({"role": "user", "content": _content_to_str(getattr(m, "content", ""))})
+    return out
+
+
 def is_truncated(message_content: str) -> bool:
     """A complete answer always ends with COMPLETION_MARKER. If it's missing,
     generation was cut off before finishing."""
@@ -142,8 +174,8 @@ def complete_truncated_answer(
     original_messages: list[BaseMessage],
     partial_content: str,
     model: str,
-    continuation_max_tokens: int = 400,
-    max_rounds: int = 3,
+    continuation_max_tokens: int = 600,
+    max_rounds: int = 5,
 ) -> str:
     """Continue a truncated answer from exactly where it stopped and return
     the full stitched-together text (marker still present if it succeeded).
@@ -159,7 +191,7 @@ def complete_truncated_answer(
 
     for round_num in range(1, max_rounds + 1):
         try:
-            payload = _lc_messages_to_openai(original_messages, for_prefix_completion=True)
+            payload = _lc_messages_to_openai_prefix_safe(original_messages)
             payload.append({"role": "assistant", "content": content, "prefix": True})
 
             resp = _beta_client.chat.completions.create(
@@ -202,8 +234,8 @@ def finalize_generation(
     agent_response_state: dict,
     prompt: list[BaseMessage],
     model_name: str,
-    continuation_max_tokens: int = 400,
-    max_rounds: int = 3,
+    continuation_max_tokens: int = 600,
+    max_rounds: int = 5,
 ) -> AIMessage:
     """Take the raw output of a response_agent.invoke(...) call, complete it
     if it was truncated, then strip the internal marker and append the real
